@@ -32,6 +32,7 @@
     "start": "bun run --cwd apps/cli start",
     "measure-reputation": "bun run --cwd apps/cli measure-reputation",
     "test-diamond-steals": "bun run --cwd apps/cli test-diamond-steals",
+    "raise-people-reputation": "bun run --cwd apps/cli raise-people-reputation",
     "dev": "bun run --cwd apps/web-app dev",
     "typecheck": "bun run --filter './apps/*' --filter './packages/*' typecheck",
     "lint": "oxlint",

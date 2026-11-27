@@ -6,6 +6,7 @@
     "start": "bun run src/index.ts",
     "measure-reputation": "bun run src/index.ts --measure-reputation",
     "test-diamond-steals": "bun run src/index.ts --test-diamond-steals",
+    "raise-people-reputation": "bun run src/index.ts --raise-people-reputation",
     "typecheck": "tsc"
   },
   "dependencies": {

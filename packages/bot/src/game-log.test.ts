@@ -2,6 +2,8 @@ import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { Item } from "@mugloar/game/item";
+import { Shop } from "@mugloar/game/shop";
 import { JsonGameLog } from "./game-log";
 import { easy, gamble, potion, testSituation } from "./test-fixtures";
 
@@ -15,7 +17,7 @@ test("each game gets its own numbered json file with the situation before every 
   const situation = testSituation(game, [gamble, easy]);
   log.decided(situation, { rule: "solveSafest", action: { kind: "solve", message: easy } });
   situation.memory.checkedReputation({ people: 9, state: 9, underworld: 9 });
-  log.performed({ success: true });
+  log.performed({ success: true, message: "You successfully solved the mission!" });
   log.decided(testSituation({ ...game, turn: 5 }, []), {
     rule: "buyPotionAtOneLife",
     action: { kind: "buy", item: potion },
@@ -50,6 +52,7 @@ test("each game gets its own numbered json file with the situation before every 
     rule: "solveSafest",
     action: { kind: "solve", ad: 1 },
     success: true,
+    message: "You successfully solved the mission!",
   });
   expect(record.turns[1]).toMatchObject({ action: { kind: "buy", item: "hpot" }, success: false });
   expect(record.turns[2]).toMatchObject({
@@ -59,4 +62,19 @@ test("each game gets its own numbered json file with the situation before every 
 
   new JsonGameLog(directory).started({ ...game, gameId: "g2" });
   expect(readdirSync(directory).toSorted()).toEqual(["0001-g1.json", "0002-g2.json"]);
+});
+
+test("the shop is recorded at the start and again only when it changes", () => {
+  const directory = mkdtempSync(join(tmpdir(), "game-log-"));
+  const log = new JsonGameLog(directory);
+  log.started(game);
+  log.sawShop(new Shop([potion]), game);
+  log.sawShop(new Shop([potion]), { ...game, turn: 9 });
+  log.sawShop(new Shop([new Item("hpot", "Healing potion", 40)]), { ...game, turn: 20 });
+
+  const record = JSON.parse(readFileSync(join(directory, "0001-g1.json"), "utf8"));
+  expect(record.shops).toEqual([
+    { fromTurn: 5, items: [{ id: "hpot", cost: 50 }] },
+    { fromTurn: 21, items: [{ id: "hpot", cost: 40 }] },
+  ]);
 });

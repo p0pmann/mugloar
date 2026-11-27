@@ -26,10 +26,11 @@ export class Bot {
 
   async play(): Promise<Readonly<Game>> {
     await this.service.start();
-    const shop = await this.service.getShop();
     this.#log.started(this.service.game);
 
     while (!this.service.isOver) {
+      const shop = await this.service.getShop();
+      this.#log.sawShop(shop, this.service.game);
       const situation = {
         game: this.service.game,
         messages: await this.service.getMessages(),
@@ -48,9 +49,9 @@ export class Bot {
   private perform(action: Action): Promise<ActionResult> {
     return match(action)
       .with({ kind: "solve" }, async ({ message }) => {
-        const { success } = await this.service.solve(message);
-        this.memory.solved(message, success);
-        return { success };
+        const result = await this.service.solve(message);
+        this.memory.solved(message, result.success);
+        return { success: result.success, message: result.message };
       })
       .with({ kind: "buy" }, async ({ item }) => {
         const success = await this.service.buy(item);

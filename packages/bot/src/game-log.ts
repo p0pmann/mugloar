@@ -2,13 +2,15 @@ import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { adTypeOf } from "@mugloar/game/ad-type-mapper";
 import type { Game, Message, Reputation } from "@mugloar/game/api";
+import type { Shop } from "@mugloar/game/shop";
 import { match, P } from "ts-pattern";
 import type { Action, Decision, Situation } from "./action";
 
-export type ActionResult = { success: boolean } | { reputation: Reputation };
+export type ActionResult = { success: boolean; message?: string } | { reputation: Reputation };
 
 export interface GameLog {
   started(game: Readonly<Game>): void;
+  sawShop(shop: Shop, game: Readonly<Game>): void;
   decided(situation: Situation, decision: Decision): void;
   performed(result: ActionResult): void;
   over(game: Readonly<Game>): void;
@@ -16,6 +18,7 @@ export interface GameLog {
 
 export const noGameLog: GameLog = {
   started: () => {},
+  sawShop: () => {},
   decided: () => {},
   performed: () => {},
   over: () => {},
@@ -25,12 +28,18 @@ interface GameRecord {
   id: number;
   gameId: string;
   startedAt: string;
+  shops: ShopRecord[];
   turns: TurnRecord[];
   over?: Pick<Game, "turn" | "score" | "level" | "gold" | "lives">;
 }
 
 type DecisionRecord = ReturnType<typeof toDecisionRecord>;
-type TurnRecord = DecisionRecord & ({ success: boolean } | { reputation: Reputation });
+type TurnRecord = DecisionRecord & ReturnType<typeof toResultRecord>;
+
+interface ShopRecord {
+  fromTurn: number;
+  items: { id: string; cost: number }[];
+}
 
 export class JsonGameLog implements GameLog {
   #path = "";
@@ -51,7 +60,21 @@ export class JsonGameLog implements GameLog {
   started(game: Readonly<Game>): void {
     const id = nextLogId(this.directory);
     this.#path = join(this.directory, `${String(id).padStart(4, "0")}-${game.gameId}.json`);
-    this.#record = { id, gameId: game.gameId, startedAt: this.now().toISOString(), turns: [] };
+    this.#record = {
+      id,
+      gameId: game.gameId,
+      startedAt: this.now().toISOString(),
+      shops: [],
+      turns: [],
+    };
+    this.save();
+  }
+
+  sawShop(shop: Shop, game: Readonly<Game>): void {
+    const items = shop.items.map(({ id, cost }) => ({ id, cost }));
+    const last = this.record.shops.at(-1);
+    if (last && JSON.stringify(last.items) === JSON.stringify(items)) return;
+    this.record.shops.push({ fromTurn: game.turn + 1, items });
     this.save();
   }
 
@@ -114,7 +137,7 @@ function toDecisionRecord({ game, messages, memory }: Situation, decision: Decis
 const toResultRecord = (result: ActionResult) =>
   match(result)
     .with({ reputation: P.select() }, (reputation) => ({ reputation: roundReputation(reputation) }))
-    .with({ success: P.boolean }, ({ success }) => ({ success }))
+    .with({ success: P.boolean }, (outcome) => outcome)
     .exhaustive();
 
 const describeAction = (action: Action, board: Message[]) =>

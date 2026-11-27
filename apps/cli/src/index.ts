@@ -4,6 +4,7 @@ import { JsonGameLog } from "@mugloar/bot/game-log";
 import {
   DEFAULT_STRATEGY,
   MEASURE_REPUTATION_STRATEGY,
+  RAISE_PEOPLE_REPUTATION_STRATEGY,
   TEST_DIAMOND_STEALS_STRATEGY,
 } from "@mugloar/bot/strategies";
 import { HttpGameApi } from "@mugloar/game/api";
@@ -12,6 +13,7 @@ import { GameService } from "@mugloar/game/service";
 const STRATEGIES_BY_FLAG = {
   "--measure-reputation": MEASURE_REPUTATION_STRATEGY,
   "--test-diamond-steals": TEST_DIAMOND_STEALS_STRATEGY,
+  "--raise-people-reputation": RAISE_PEOPLE_REPUTATION_STRATEGY,
 };
 const strategy =
   Object.entries(STRATEGIES_BY_FLAG).find(([flag]) => process.argv.includes(flag))?.[1] ??

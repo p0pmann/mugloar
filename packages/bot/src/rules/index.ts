@@ -12,6 +12,7 @@ export {
   endGameAfterWaitingTooLong,
   MAX_CONSECUTIVE_WAITS,
 } from "./end-game-after-waiting-too-long";
+export { solveJobRaisingPeopleReputation } from "./solve-job-raising-people-reputation";
 export { solveSafest } from "./solve-safest";
 export { upgradeInsteadOfHopeless } from "./upgrade-instead-of-hopeless";
 export { upgradeOnceBeforeAttempt } from "./upgrade-once-before-attempt";
