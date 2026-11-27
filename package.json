@@ -40,7 +40,6 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "bun run --filter './packages/*' test",
-    "test:live": "bun run --cwd packages/bot test:live",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run test"
   },
   "devDependencies": {
