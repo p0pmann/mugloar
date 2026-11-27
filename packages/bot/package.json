@@ -1,0 +1,19 @@
+{
+  "name": "@mugloar/bot",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./rules": "./src/rules/index.ts",
+    "./strategies": "./src/strategies/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run --project unit",
+    "test:live": "vitest run --project live",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@mugloar/game": "workspace:*",
+    "ts-pattern": "catalog:"
+  }
+}

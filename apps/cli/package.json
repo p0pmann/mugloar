@@ -1,0 +1,14 @@
+{
+  "name": "@mugloar/cli",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "measure-reputation": "bun run src/index.ts --measure-reputation",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@mugloar/bot": "workspace:*",
+    "@mugloar/game": "workspace:*"
+  }
+}

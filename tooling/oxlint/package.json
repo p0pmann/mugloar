@@ -1,0 +1,12 @@
+{
+  "name": "@mugloar/oxlint-config",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./root": "./root.ts",
+    "./react": "./react.ts"
+  },
+  "peerDependencies": {
+    "oxlint": "catalog:"
+  }
+}

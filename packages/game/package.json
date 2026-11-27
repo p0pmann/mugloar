@@ -1,0 +1,15 @@
+{
+  "name": "@mugloar/game",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "ts-pattern": "catalog:"
+  }
+}

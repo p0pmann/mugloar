@@ -1,0 +1,11 @@
+{
+  "name": "@mugloar/oxfmt-config",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "peerDependencies": {
+    "oxfmt": "catalog:"
+  }
+}

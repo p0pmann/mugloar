@@ -1,0 +1,3 @@
+{
+  "extends": "@mugloar/typescript-config/bun.json"
+}

@@ -1,22 +1,55 @@
 {
-  "name": "dragons_of_mugloar",
+  "name": "dragons-of-mugloar",
   "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*",
+      "tooling/*"
+    ],
+    "catalog": {
+      "@tailwindcss/vite": "^4.1.18",
+      "@tanstack/react-router": "1.170.46",
+      "@tanstack/react-start": "1.169.7",
+      "@types/bun": "^1.4.5",
+      "@types/react": "^19.3.0",
+      "@types/react-dom": "^19.3.0",
+      "@vitejs/plugin-react": "^6.3.0",
+      "oxfmt": "^0.80.0",
+      "oxlint": "^1.95.0",
+      "oxlint-tsgolint": "^7.0.2009",
+      "react": "^19.3.1",
+      "react-dom": "^19.3.1",
+      "tailwindcss": "^4.1.18",
+      "ts-pattern": "^5.9.2",
+      "typescript": "^7.0.2",
+      "vite": "^8.4.0",
+      "vitest": "^5.1.2"
+    }
+  },
   "type": "module",
-  "module": "index.ts",
   "scripts": {
-    "start": "bun run index.ts",
-    "typecheck": "tsc",
+    "start": "bun run --cwd apps/cli start",
+    "measure-reputation": "bun run --cwd apps/cli measure-reputation",
+    "dev": "bun run --cwd apps/web-app dev",
+    "typecheck": "bun run --filter './apps/*' --filter './packages/*' typecheck",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "bun run typecheck && bun run lint && bun run format:check"
+    "test": "bun run --filter './packages/*' test",
+    "test:live": "bun run --cwd packages/bot test:live",
+    "check": "bun run typecheck && bun run lint && bun run format:check && bun run test"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.5",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "typescript": "^7.0.2"
+    "@mugloar/oxfmt-config": "workspace:*",
+    "@mugloar/oxlint-config": "workspace:*",
+    "@mugloar/typescript-config": "workspace:*",
+    "@types/bun": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
