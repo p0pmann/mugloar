@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { Shop } from "@mugloar/game/shop";
 import { testMessage } from "@mugloar/game/test-fixtures";
+import { memoryAfter, testSituation } from "./test-fixtures";
 import {
   attemptable,
   nothingAttemptable,
@@ -30,17 +31,17 @@ const shop = Shop.from([
 const nothingBought = new Map<string, number>();
 
 test("least-gold upgrades keep potion money, cheapest and least bought first", () => {
-  expect(pickUpgradeKeepingPotionMoney(shop, 149, nothingBought, "leastGold")).toBeUndefined();
-  expect(pickUpgradeKeepingPotionMoney(shop, 150, nothingBought, "leastGold")?.id).toBe("cs");
-  expect(pickUpgradeKeepingPotionMoney(shop, 500, new Map([["cs", 1]]), "leastGold")?.id).toBe(
+  expect(pickUpgradeKeepingPotionMoney(shop, 149, 0, nothingBought, "leastGold")).toBeUndefined();
+  expect(pickUpgradeKeepingPotionMoney(shop, 150, 0, nothingBought, "leastGold")?.id).toBe("cs");
+  expect(pickUpgradeKeepingPotionMoney(shop, 500, 0, new Map([["cs", 1]]), "leastGold")?.id).toBe(
     "gas",
   );
 });
 
 test("fewest-turn upgrades prefer the most levels per purchase, else the cheapest", () => {
-  expect(pickUpgradeKeepingPotionMoney(shop, 350, nothingBought, "fewestTurns")?.id).toBe("ch");
-  expect(pickUpgradeKeepingPotionMoney(shop, 349, nothingBought, "fewestTurns")?.id).toBe("cs");
-  expect(pickUpgradeKeepingPotionMoney(shop, 149, nothingBought, "fewestTurns")).toBeUndefined();
+  expect(pickUpgradeKeepingPotionMoney(shop, 350, 0, nothingBought, "fewestTurns")?.id).toBe("ch");
+  expect(pickUpgradeKeepingPotionMoney(shop, 349, 0, nothingBought, "fewestTurns")?.id).toBe("cs");
+  expect(pickUpgradeKeepingPotionMoney(shop, 149, 0, nothingBought, "fewestTurns")).toBeUndefined();
 });
 
 test("attemptable leaves out impossible jobs and diamond steals", () => {
@@ -51,9 +52,9 @@ test("attemptable leaves out impossible jobs and diamond steals", () => {
   });
   const gamble = testMessage({ adId: "gamble", probability: "Gamble" });
 
-  expect(attemptable([impossible, diamond, gamble])).toEqual([gamble]);
-  expect(safestAttemptable([impossible, diamond, gamble])).toBe(gamble);
-  expect(nothingAttemptable([impossible, diamond])).toBe(true);
+  expect(attemptable(testSituation({}, [impossible, diamond, gamble]))).toEqual([gamble]);
+  expect(safestAttemptable(testSituation({}, [impossible, diamond, gamble]))).toBe(gamble);
+  expect(nothingAttemptable(testSituation({}, [impossible, diamond]))).toBe(true);
 });
 
 test("pickSafest follows the estimated success chance", () => {
@@ -63,4 +64,36 @@ test("pickSafest follows the estimated success chance", () => {
   const fire = testMessage({ adId: "fire", probability: "Playing with fire", reward: 500 });
   expect(pickSafest([pieceOfCake, sureThing])).toBe(sureThing);
   expect(pickSafest([fire, detrimental])).toBe(detrimental);
+});
+
+test("from level 40 only multi-level upgrades are worth buying", () => {
+  expect(
+    pickUpgradeKeepingPotionMoney(shop, 349, 40, nothingBought, "fewestTurns"),
+  ).toBeUndefined();
+  expect(pickUpgradeKeepingPotionMoney(shop, 350, 40, nothingBought, "fewestTurns")?.id).toBe("ch");
+  expect(pickUpgradeKeepingPotionMoney(shop, 500, 40, nothingBought, "leastGold")?.id).toBe("ch");
+});
+
+const stealAndShare = testMessage({
+  adId: "share",
+  probability: "Piece of cake",
+  message: "Steal pot delivery to Shinobu Giffard and share some of the profits with the people.",
+});
+const investigate = testMessage({
+  adId: "investigate",
+  probability: "Gamble",
+  message: "Investigate Natille Kingston and find out their relation to the magic clothes.",
+});
+const atState = (state: number) =>
+  memoryAfter((memory) => memory.checkedReputation({ people: 0, state, underworld: 0 }));
+
+test("jobs that would push state reputation into the diamond trap are not attemptable", () => {
+  expect(attemptable(testSituation({}, [stealAndShare], atState(-6)))).toEqual([stealAndShare]);
+  expect(attemptable(testSituation({}, [stealAndShare], atState(-8)))).toEqual([]);
+});
+
+test("below the trap, jobs that do not lower state reputation stay attemptable", () => {
+  expect(attemptable(testSituation({}, [stealAndShare, investigate], atState(-12)))).toEqual([
+    investigate,
+  ]);
 });

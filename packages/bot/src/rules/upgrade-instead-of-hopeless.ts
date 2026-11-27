@@ -4,6 +4,6 @@ import { safestAttemptable } from "../choices";
 import { buyUpgrade } from "../buy";
 
 export const upgradeInsteadOfHopeless: Rule = (situation) => {
-  const safest = safestAttemptable(situation.messages);
+  const safest = safestAttemptable(situation);
   return safest && isHopeless(safest) ? buyUpgrade(situation, "leastGold") : undefined;
 };

@@ -13,6 +13,7 @@ export const buyUpgrade = (situation: Situation, priority: UpgradePriority) =>
     pickUpgradeKeepingPotionMoney(
       situation.shop,
       situation.game.gold,
+      situation.game.level,
       situation.memory.itemsBought,
       priority,
     ),

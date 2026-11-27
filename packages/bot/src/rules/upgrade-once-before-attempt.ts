@@ -5,7 +5,7 @@ import { buyUpgrade } from "../buy";
 
 export const upgradeOnceBeforeAttempt: Rule = (situation) => {
   if (situation.memory.shoppedSinceLastAttempt) return undefined;
-  const candidates = attemptable(situation.messages);
+  const candidates = attemptable(situation);
   const simpleTaskWouldExpire = candidates.some(
     (message) => isSimpleTask(message) && message.expiresIn <= 1,
   );

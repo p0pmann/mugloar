@@ -3,7 +3,7 @@ import type { Rule } from "../action";
 import { safestAttemptable } from "../choices";
 
 export const checkReputationBeforeLongSteal: Rule = (situation) => {
-  const safest = safestAttemptable(situation.messages);
+  const safest = safestAttemptable(situation);
   const worthChecking =
     safest &&
     isSteal(safest) &&

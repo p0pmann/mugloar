@@ -1,6 +1,13 @@
 export { buyPotionAtOneLife } from "./buy-potion-at-one-life";
+export { buyPotionInsteadOfSingleLevelUpgrade } from "./buy-potion-instead-of-single-level-upgrade";
 export { checkReputationAfterEachAttempt } from "./check-reputation-after-each-attempt";
 export { checkReputationBeforeLongSteal } from "./check-reputation-before-long-steal";
+export { checkReputationBeforePossibleGameOver } from "./check-reputation-before-possible-game-over";
+export {
+  checkReputationBeforeDiamondSteal,
+  solveSafestWithoutHurtingReputation,
+  stealDiamondAtNeutralReputation,
+} from "./diamond-steal-test";
 export {
   endGameAfterWaitingTooLong,
   MAX_CONSECUTIVE_WAITS,

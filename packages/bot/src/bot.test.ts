@@ -106,6 +106,7 @@ test("bot waits for attemptable jobs, then ends the game on impossible ones", as
     ...Array.from({ length: MAX_CONSECUTIVE_WAITS }, () => "reputation"),
     "solve",
     "solve",
+    "reputation",
     "solve",
   ]);
   expect(game.lives).toBe(0);

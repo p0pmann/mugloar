@@ -1,13 +1,21 @@
 import { join } from "node:path";
 import { Bot } from "@mugloar/bot/bot";
 import { JsonGameLog } from "@mugloar/bot/game-log";
-import { DEFAULT_STRATEGY, MEASURE_REPUTATION_STRATEGY } from "@mugloar/bot/strategies";
+import {
+  DEFAULT_STRATEGY,
+  MEASURE_REPUTATION_STRATEGY,
+  TEST_DIAMOND_STEALS_STRATEGY,
+} from "@mugloar/bot/strategies";
 import { HttpGameApi } from "@mugloar/game/api";
 import { GameService } from "@mugloar/game/service";
 
-const strategy = process.argv.includes("--measure-reputation")
-  ? MEASURE_REPUTATION_STRATEGY
-  : DEFAULT_STRATEGY;
+const STRATEGIES_BY_FLAG = {
+  "--measure-reputation": MEASURE_REPUTATION_STRATEGY,
+  "--test-diamond-steals": TEST_DIAMOND_STEALS_STRATEGY,
+};
+const strategy =
+  Object.entries(STRATEGIES_BY_FLAG).find(([flag]) => process.argv.includes(flag))?.[1] ??
+  DEFAULT_STRATEGY;
 const log = new JsonGameLog(join(import.meta.dir, "../logs/games"));
 const bot = new Bot(new GameService(new HttpGameApi()), { strategy, log });
 
