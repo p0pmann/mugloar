@@ -21,6 +21,13 @@ const strategy =
 const log = new JsonGameLog(join(import.meta.dir, "../logs/games"));
 const bot = new Bot(new GameService(new HttpGameApi()), { strategy, log });
 
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.on(signal, () => {
+    log.flush();
+    process.exit(1);
+  });
+}
+
 const game = await bot.play();
 console.log(`Game ${game.gameId} over: score=${game.score} turn=${game.turn} log=${log.path}`);
 console.table(Object.fromEntries(bot.memory.attemptsByAdType));

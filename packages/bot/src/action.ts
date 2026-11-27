@@ -16,9 +16,12 @@ export interface Situation {
   memory: Readonly<BotMemory>;
 }
 
-export type Rule = (situation: Situation) => Action | undefined;
+export interface Rule {
+  readonly name: string;
+  apply(situation: Situation): Action | undefined;
+}
 
-export type Strategy = Rule[];
+export type Strategy = readonly Rule[];
 
 export interface Decision {
   rule: string;
@@ -27,7 +30,7 @@ export interface Decision {
 
 export function decide(strategy: Strategy, situation: Situation): Decision {
   for (const rule of strategy) {
-    const action = rule(situation);
+    const action = rule.apply(situation);
     if (action) return { rule: rule.name, action };
   }
   throw new Error(

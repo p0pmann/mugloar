@@ -1,7 +1,9 @@
-import type { Strategy } from "../action";
-import { solveJobRaisingPeopleReputation, solveSafest } from "../rules";
-import { DEFAULT_STRATEGY } from "./default";
+import { jobRaisingPeopleReputation, safestJob } from "../picks";
+import { always, strategy } from "../rule";
+import { BEFORE_SOLVING } from "./default";
 
-export const RAISE_PEOPLE_REPUTATION_STRATEGY: Strategy = DEFAULT_STRATEGY.flatMap((rule) =>
-  rule === solveSafest ? [solveJobRaisingPeopleReputation, rule] : [rule],
+export const RAISE_PEOPLE_REPUTATION_STRATEGY = strategy(
+  ...BEFORE_SOLVING,
+  always.solve(jobRaisingPeopleReputation),
+  always.solve(safestJob),
 );

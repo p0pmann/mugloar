@@ -4,7 +4,6 @@ import { testMessage } from "@mugloar/game/test-fixtures";
 import { memoryAfter, testSituation } from "./test-fixtures";
 import {
   attemptable,
-  nothingAttemptable,
   pickSafest,
   pickUpgradeKeepingPotionMoney,
   safestAttemptable,
@@ -54,7 +53,6 @@ test("attemptable leaves out impossible jobs and diamond steals", () => {
 
   expect(attemptable(testSituation({}, [impossible, diamond, gamble]))).toEqual([gamble]);
   expect(safestAttemptable(testSituation({}, [impossible, diamond, gamble]))).toBe(gamble);
-  expect(nothingAttemptable(testSituation({}, [impossible, diamond]))).toBe(true);
 });
 
 test("pickSafest follows the estimated success chance", () => {

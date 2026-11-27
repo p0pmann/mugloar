@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./rules": "./src/rules/index.ts",
     "./strategies": "./src/strategies/index.ts",
     "./*": "./src/*.ts"
   },

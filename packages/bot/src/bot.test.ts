@@ -4,7 +4,7 @@ import type { GameApi } from "@mugloar/game/api";
 import { GameService } from "@mugloar/game/service";
 import { testMessage } from "@mugloar/game/test-fixtures";
 import { Bot } from "./bot";
-import { MAX_CONSECUTIVE_WAITS } from "./rules";
+import { MAX_CONSECUTIVE_WAITS } from "./conditions";
 
 test("bot buys healing potions at one life only while gold lasts", async () => {
   const calls: string[] = [];

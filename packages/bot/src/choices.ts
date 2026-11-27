@@ -31,8 +31,6 @@ export const attemptable = ({ messages, memory }: Situation) =>
 
 export const safestAttemptable = (situation: Situation) => pickSafest(attemptable(situation));
 
-export const nothingAttemptable = (situation: Situation) => attemptable(situation).length === 0;
-
 export type UpgradePriority = "fewestTurns" | "leastGold";
 
 export const SINGLE_LEVEL_UPGRADES_STOP_PAYING_AT_LEVEL = 40;

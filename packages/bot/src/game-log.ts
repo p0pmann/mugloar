@@ -36,6 +36,9 @@ interface GameRecord {
 type DecisionRecord = ReturnType<typeof toDecisionRecord>;
 type TurnRecord = DecisionRecord & ReturnType<typeof toResultRecord>;
 
+const SAVES_EVERY_TURN_UNTIL_TURN = 300;
+const SAVES_EVERY_N_TURNS_AFTERWARDS = 100;
+
 interface ShopRecord {
   fromTurn: number;
   items: { id: string; cost: number }[];
@@ -70,6 +73,10 @@ export class JsonGameLog implements GameLog {
     this.save();
   }
 
+  flush(): void {
+    if (this.#record) this.save();
+  }
+
   sawShop(shop: Shop, game: Readonly<Game>): void {
     const items = shop.items.map(({ id, cost }) => ({ id, cost }));
     const last = this.record.shops.at(-1);
@@ -86,7 +93,11 @@ export class JsonGameLog implements GameLog {
     if (!this.#pendingDecision) throw new Error("Performed an action without a decision");
     this.record.turns.push({ ...this.#pendingDecision, ...toResultRecord(result) });
     this.#pendingDecision = undefined;
-    this.save();
+    const turnsLogged = this.record.turns.length;
+    const isSavingTurn =
+      turnsLogged <= SAVES_EVERY_TURN_UNTIL_TURN ||
+      turnsLogged % SAVES_EVERY_N_TURNS_AFTERWARDS === 0;
+    if (isSavingTurn) this.save();
   }
 
   over({ turn, score, level, gold, lives }: Readonly<Game>): void {

@@ -78,3 +78,20 @@ test("the shop is recorded at the start and again only when it changes", () => {
     { fromTurn: 21, items: [{ id: "hpot", cost: 40 }] },
   ]);
 });
+
+test("long games are saved every hundred turns and when flushed", () => {
+  const directory = mkdtempSync(join(tmpdir(), "game-log-"));
+  const log = new JsonGameLog(directory);
+  log.started(game);
+  const turnsOnDisk = () => JSON.parse(readFileSync(log.path, "utf8")).turns.length;
+  for (let turn = 1; turn <= 350; turn++) {
+    log.decided(testSituation({ ...game, turn }, []), {
+      rule: "waitWhenNothingAttemptable",
+      action: { kind: "wait" },
+    });
+    log.performed({ reputation: { people: 0, state: 0, underworld: 0 } });
+  }
+  expect(turnsOnDisk()).toBe(300);
+  log.flush();
+  expect(turnsOnDisk()).toBe(350);
+});
