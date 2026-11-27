@@ -15,6 +15,6 @@ export {
 export { solveJobRaisingPeopleReputation } from "./solve-job-raising-people-reputation";
 export { solveSafest } from "./solve-safest";
 export { upgradeInsteadOfHopeless } from "./upgrade-instead-of-hopeless";
-export { upgradeOnceBeforeAttempt } from "./upgrade-once-before-attempt";
+export { upgradeBeforeAttempt } from "./upgrade-before-attempt";
 export { upgradeWhenNothingAttemptable } from "./upgrade-when-nothing-attemptable";
 export { waitWhenNothingAttemptable } from "./wait-when-nothing-attemptable";

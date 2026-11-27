@@ -8,7 +8,7 @@ import {
   solveSafestWithoutHurtingReputation,
   stealDiamondAtNeutralReputation,
   upgradeInsteadOfHopeless,
-  upgradeOnceBeforeAttempt,
+  upgradeBeforeAttempt,
   upgradeWhenNothingAttemptable,
   waitWhenNothingAttemptable,
 } from "../rules";
@@ -19,7 +19,7 @@ export const TEST_DIAMOND_STEALS_STRATEGY: Strategy = [
   buyPotionAtOneLife,
   checkReputationBeforeDiamondSteal,
   stealDiamondAtNeutralReputation,
-  upgradeOnceBeforeAttempt,
+  upgradeBeforeAttempt,
   upgradeWhenNothingAttemptable,
   waitWhenNothingAttemptable,
   upgradeInsteadOfHopeless,

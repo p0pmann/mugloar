@@ -7,7 +7,7 @@ import {
   endGameAfterWaitingTooLong,
   solveSafest,
   upgradeInsteadOfHopeless,
-  upgradeOnceBeforeAttempt,
+  upgradeBeforeAttempt,
   upgradeWhenNothingAttemptable,
   waitWhenNothingAttemptable,
 } from "../rules";
@@ -16,7 +16,7 @@ export const DEFAULT_STRATEGY: Strategy = [
   checkReputationBeforePossibleGameOver,
   endGameAfterWaitingTooLong,
   buyPotionAtOneLife,
-  upgradeOnceBeforeAttempt,
+  upgradeBeforeAttempt,
   buyPotionInsteadOfSingleLevelUpgrade,
   upgradeWhenNothingAttemptable,
   waitWhenNothingAttemptable,
