@@ -20,3 +20,24 @@ test("every shop item has the effect the bot remembers", async ({ skip }) => {
       .toEqual(item.knownEffect);
   }
 });
+
+test("healing potions keep adding lives above the starting three", async ({ skip }) => {
+  const run = await TestRun.start();
+  const potion = (await run.service.getShop()).healingPotion;
+  if (!potion) {
+    skip("the shop has no healing potion");
+    return;
+  }
+  const targetLives = 6;
+  if (!(await run.playSafelyUntilGold(potion.cost * targetLives))) {
+    skip(`could not save gold for ${targetLives} potions`);
+    return;
+  }
+
+  while (run.service.game.lives < targetLives) {
+    const livesBefore = run.service.game.lives;
+    expect(await run.service.buy(potion)).toBe(true);
+    expect(run.service.game.lives).toBe(livesBefore + 1);
+  }
+  expect(run.service.game.lives).toBe(targetLives);
+});

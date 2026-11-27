@@ -55,3 +55,12 @@ test("attemptable leaves out impossible jobs and diamond steals", () => {
   expect(safestAttemptable([impossible, diamond, gamble])).toBe(gamble);
   expect(nothingAttemptable([impossible, diamond])).toBe(true);
 });
+
+test("pickSafest follows the estimated success chance", () => {
+  const sureThing = testMessage({ adId: "sure", probability: "Sure thing", reward: 5 });
+  const pieceOfCake = testMessage({ adId: "cake", probability: "Piece of cake", reward: 50 });
+  const detrimental = testMessage({ adId: "detrimental", probability: "Rather detrimental" });
+  const fire = testMessage({ adId: "fire", probability: "Playing with fire", reward: 500 });
+  expect(pickSafest([pieceOfCake, sureThing])).toBe(sureThing);
+  expect(pickSafest([fire, detrimental])).toBe(detrimental);
+});

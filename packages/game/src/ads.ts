@@ -2,30 +2,30 @@ import { AdType, STEALING } from "./ad-type";
 import { adTypeOf } from "./ad-type-mapper";
 import type { Message } from "./api";
 
-export const PROBABILITY_LABELS_SAFEST_FIRST = [
-  "Piece of cake",
-  "Sure thing",
-  "Walk in the park",
-  "Quite likely",
-  "Hmmm....",
-  "Gamble",
-  "Risky",
-  "Playing with fire",
-  "Rather detrimental",
-  "Suicide mission",
-  "Impossible",
-];
+const ESTIMATED_SUCCESS_CHANCE: Record<string, number> = {
+  "Sure thing": 1,
+  "Piece of cake": 0.96,
+  "Walk in the park": 0.85,
+  "Quite likely": 0.72,
+  "Hmmm....": 0.67,
+  Gamble: 0.49,
+  Risky: 0.49,
+  "Rather detrimental": 0.36,
+  "Playing with fire": 0.24,
+  "Suicide mission": 0.05,
+  Impossible: 0,
+};
 
-export function riskRank(probability: string): number {
-  const rank = PROBABILITY_LABELS_SAFEST_FIRST.indexOf(probability);
-  return rank === -1 ? riskRank("Impossible") : rank;
-}
+const HOPELESS_BELOW_CHANCE = 0.1;
+
+export const successChanceOf = (probability: string) => ESTIMATED_SUCCESS_CHANCE[probability] ?? 0;
+
+export const successChance = (message: Message) => successChanceOf(message.probability);
 
 export const isDiamondSteal = (message: Message) => adTypeOf(message) === AdType.StealDiamond;
 
 export const isImpossible = (message: Message) => message.probability === "Impossible";
 
-export const isHopeless = (message: Message) =>
-  riskRank(message.probability) >= riskRank("Suicide mission");
+export const isHopeless = (message: Message) => successChance(message) < HOPELESS_BELOW_CHANCE;
 
 export const isSteal = (message: Message) => STEALING.includes(adTypeOf(message));

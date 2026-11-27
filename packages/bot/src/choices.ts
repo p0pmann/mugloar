@@ -1,15 +1,13 @@
-import { isDiamondSteal, isImpossible, riskRank } from "@mugloar/game/ads";
+import { isDiamondSteal, isImpossible, successChance, successChanceOf } from "@mugloar/game/ads";
 import type { Message } from "@mugloar/game/api";
 import type { Item } from "@mugloar/game/item";
 import type { Shop } from "@mugloar/game/shop";
 
 export const isSimpleTask = (message: Message) =>
-  riskRank(message.probability) <= riskRank("Walk in the park");
+  successChance(message) >= successChanceOf("Walk in the park");
 
 export function pickSafest(messages: Message[]): Message | undefined {
-  return messages.toSorted(
-    (a, b) => riskRank(a.probability) - riskRank(b.probability) || b.reward - a.reward,
-  )[0];
+  return messages.toSorted((a, b) => successChance(b) - successChance(a) || b.reward - a.reward)[0];
 }
 
 export const attemptable = (messages: Message[]) =>
