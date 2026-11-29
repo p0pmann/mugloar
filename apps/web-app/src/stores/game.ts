@@ -5,12 +5,12 @@ import { z } from "zod";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export const MeasuredReputation = ReputationSchema.extend({ turn: z.number() });
-export type MeasuredReputation = z.infer<typeof MeasuredReputation>;
+const MeasuredReputation = ReputationSchema.extend({ turn: z.number() });
+type MeasuredReputation = z.infer<typeof MeasuredReputation>;
 
 const AttemptStats = z.object({ attempts: z.number(), successes: z.number() });
 
-export const MemorySnapshot: z.ZodType<BotMemorySnapshot> = z.object({
+const MemorySnapshot: z.ZodType<BotMemorySnapshot> = z.object({
   attemptsByAdType: z.tuple([z.enum(Object.values(AdType)), AttemptStats]).array(),
   itemsBought: z.tuple([z.string(), z.number()]).array(),
   reputationChanges: z.object({

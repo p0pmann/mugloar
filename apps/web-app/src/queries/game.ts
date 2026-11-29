@@ -10,7 +10,7 @@ import { gameApi } from "../lib/api";
 import { useAutoplayStore } from "../stores/autoplay";
 import { useGameStore } from "../stores/game";
 
-export const gameKeys = {
+const gameKeys = {
   all: ["game"] as const,
   messages: (gameId: string) => ["game", gameId, "messages"] as const,
   shop: (gameId: string) => ["game", gameId, "shop"] as const,
@@ -53,7 +53,7 @@ export function useStartGame() {
   });
 }
 
-export type Actor = "you" | "bot";
+type Actor = "you" | "bot";
 
 export interface Turn {
   action: Action;
