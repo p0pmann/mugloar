@@ -19,10 +19,15 @@ export const gameKeys = {
 
 const TURN_MUTATION_KEY = ["turn"] as const;
 
+const NETWORK_RETRIES = 6;
+const retryNetworkErrors = (failureCount: number, error: unknown) =>
+  failureCount < (error instanceof TypeError ? NETWORK_RETRIES : 1);
+
 export const messagesQuery = (game: Game) =>
   queryOptions({
     queryKey: gameKeys.messages(game.gameId),
     queryFn: () => sessionFor(game).service.getMessages(),
+    retry: retryNetworkErrors,
   });
 
 const toShop = (items: ShopItem[]) => Shop.from(items);
@@ -32,6 +37,7 @@ export const shopQuery = (game: Game) =>
     queryKey: gameKeys.shop(game.gameId),
     queryFn: () => gameApi.getShopItems(game.gameId),
     staleTime: Number.POSITIVE_INFINITY,
+    retry: retryNetworkErrors,
     select: toShop,
   });
 
