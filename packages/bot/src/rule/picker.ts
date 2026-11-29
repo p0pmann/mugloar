@@ -1,12 +1,7 @@
 import type { Situation } from "../action";
-import { condition } from "./condition";
+import { named, type Condition } from "./condition";
 
-export interface Picker<T> {
-  readonly name: string;
-  pick(situation: Situation): T | undefined;
-}
+export type Picker<T> = (situation: Situation) => T | undefined;
 
-export const picker = <T>(name: string, pick: Picker<T>["pick"]): Picker<T> => ({ name, pick });
-
-export const available = <T>(wanted: Picker<T>) =>
-  condition(`available(${wanted.name})`, (situation) => wanted.pick(situation) !== undefined);
+export const available = <T>(wanted: Picker<T>): Condition =>
+  named(`available(${wanted.name})`, (situation) => wanted(situation) !== undefined);

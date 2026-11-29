@@ -3,14 +3,12 @@ import { decide } from "../action";
 import { MAX_CONSECUTIVE_WAITS } from "../conditions";
 import {
   attemptedOnce,
-  checkedAfterAttempt,
   clawHoning,
   clawSharpening,
   easy,
   gamble,
   hopeless,
   impossible,
-  longSteal,
   memoryAfter,
   potion,
   testSituation,
@@ -47,20 +45,56 @@ test("drinks a potion before upgrading at one life", () => {
   });
 });
 
-test("upgrades before solving unless a safe job expires now", () => {
+test("until 1000 points, upgrades leave gold for three potions", () => {
   expect(decideOn({ gold: 350 }, [easy])).toEqual({
-    rule: "when(not safeJobExpiresNow).buy(upgradeWorthATurn)",
+    rule: "when(securingPoints and not safeJobExpiresNow).buy(upgradeKeepingThreePotions)",
+    action: { kind: "buy", item: clawSharpening },
+  });
+  expect(decideOn({ gold: 249 }, [easy]).action).toEqual({ kind: "solve", message: easy });
+});
+
+test("until 1000 points, waits for a sure thing while a lost life could not be replaced", () => {
+  const sureThing = { ...easy, adId: "sure", probability: "Sure thing" };
+  expect(decideOn({ lives: 2, gold: 49 }, [easy])).toEqual({
+    rule: "when(securingPoints and atMostTwoLives and not available(healingPotion) and not sureThingWaiting and stillWorthWaitingForASureThing).wait()",
+    action: { kind: "wait" },
+  });
+  expect(decideOn({ lives: 2, gold: 49 }, [easy, sureThing]).action).toEqual({
+    kind: "solve",
+    message: sureThing,
+  });
+  expect(decideOn({ lives: 2, gold: 50 }, [easy]).action).toEqual({ kind: "buy", item: potion });
+  expect(decideOn({ lives: 3, gold: 0 }, [easy]).action).toEqual({ kind: "solve", message: easy });
+});
+
+test("stops waiting for a sure thing after eight turns in a row", () => {
+  const waitedSevenTimes = memoryAfter((memory) => {
+    for (let wait = 0; wait < 7; wait++) memory.waited(memory.estimatedReputation);
+  });
+  expect(decideOn({ lives: 2, gold: 49 }, [easy], waitedSevenTimes).action).toEqual({
+    kind: "wait",
+  });
+  waitedSevenTimes.waited(waitedSevenTimes.estimatedReputation);
+  expect(decideOn({ lives: 2, gold: 49 }, [easy], waitedSevenTimes).action).toEqual({
+    kind: "solve",
+    message: easy,
+  });
+});
+
+test("from 1000 points, upgrades before solving unless a safe job expires now", () => {
+  expect(decideOn({ gold: 350, score: 1000 }, [easy])).toEqual({
+    rule: "when(not securingPoints and not safeJobExpiresNow).buy(upgradeWorthATurn)",
     action: { kind: "buy", item: clawHoning },
   });
-  expect(decideOn({ gold: 350 }, [{ ...easy, expiresIn: 1 }]).action).toEqual({
+  expect(decideOn({ gold: 350, score: 1000 }, [{ ...easy, expiresIn: 1 }]).action).toEqual({
     kind: "solve",
     message: { ...easy, expiresIn: 1 },
   });
 });
 
-test("from level 40 buys a potion when no multi-level upgrade is affordable", () => {
+test("from level 40 buys a potion when no 300-gold upgrade is affordable", () => {
   expect(decideOn({ level: 40, gold: 200 }, [gamble])).toEqual({
-    rule: "when(levelAtLeast(40) and realJobWaiting and not (shoppedSinceLastAttempt or safeJobExpiresNow)).buy(healingPotion)",
+    rule: "when(tooStrongForCheapUpgrades and realJobWaiting and not (shoppedSinceLastAttempt or safeJobExpiresNow)).buy(healingPotion)",
     action: { kind: "buy", item: potion },
   });
 });
@@ -81,19 +115,49 @@ test("waits when nothing is attemptable and no upgrade is affordable", () => {
   expect(decideOn().action).toEqual({ kind: "wait" });
 });
 
-test("checks reputation once before a steal that outlasts the check", () => {
-  expect(decideOn({}, [longSteal], attemptedOnce())).toEqual({
-    rule: "when(aboutToSteal and safestJobOutlastsACheck and reputationMayHaveChanged).checkReputation()",
-    action: { kind: "checkReputation" },
+test("takes the safest job while a lost life could not be replaced", () => {
+  const wellPaidGamble = { ...gamble, reward: 300 };
+  expect(decideOn({ lives: 2, gold: 49, score: 1000 }, [easy, wellPaidGamble])).toEqual({
+    rule: "when(not available(healingPotion) and (securingPoints or atMostTwoLives)).solve(safestJob)",
+    action: { kind: "solve", message: easy },
   });
-  expect(decideOn({}, [longSteal], checkedAfterAttempt()).action.kind).toBe("solve");
-  expect(decideOn({}, [longSteal]).action.kind).toBe("solve");
-  expect(decideOn({}, [{ ...longSteal, expiresIn: 1 }], attemptedOnce()).action.kind).toBe("solve");
+  expect(decideOn({ lives: 2, gold: 50, score: 1000 }, [easy, wellPaidGamble]).action).toEqual({
+    kind: "solve",
+    message: wellPaidGamble,
+  });
 });
 
-test("otherwise solves the safest job", () => {
-  expect(decideOn({}, [hopeless, gamble])).toEqual({
-    rule: "always.solve(safestJob)",
-    action: { kind: "solve", message: gamble },
+test("until 1000 points, heals back to three lives before upgrading", () => {
+  expect(decideOn({ lives: 2, gold: 400 }, [easy])).toEqual({
+    rule: "when(securingPoints and atMostTwoLives).buy(healingPotion)",
+    action: { kind: "buy", item: potion },
+  });
+  expect(decideOn({ lives: 2, gold: 400, score: 1000 }, [easy]).action).toEqual({
+    kind: "buy",
+    item: clawHoning,
+  });
+});
+
+test("until 1000 points, takes the safest job without potion gold even at full lives", () => {
+  const wellPaidGamble = { ...gamble, reward: 300 };
+  expect(decideOn({ lives: 3, gold: 49 }, [easy, wellPaidGamble]).action).toEqual({
+    kind: "solve",
+    message: easy,
+  });
+  expect(decideOn({ lives: 3, gold: 50 }, [easy, wellPaidGamble]).action).toEqual({
+    kind: "solve",
+    message: wellPaidGamble,
+  });
+});
+
+test("otherwise solves the most valuable job, which need not be the safest", () => {
+  const wellPaidGamble = { ...gamble, reward: 300 };
+  expect(decideOn({ score: 1000 }, [easy, wellPaidGamble])).toEqual({
+    rule: "always.solve(mostValuableJob)",
+    action: { kind: "solve", message: wellPaidGamble },
+  });
+  expect(decideOn({ score: 1000 }, [easy, gamble]).action).toEqual({
+    kind: "solve",
+    message: easy,
   });
 });

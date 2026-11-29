@@ -12,14 +12,14 @@ class RuleBuilder {
 
   solve(job: Picker<Message>): Rule {
     return this.rule(`solve(${job.name})`, (situation) => {
-      const message = job.pick(situation);
+      const message = job(situation);
       return message ? { kind: "solve", message } : undefined;
     });
   }
 
   buy(wanted: Picker<Item>): Rule {
     return this.rule(`buy(${wanted.name})`, (situation) => {
-      const item = wanted.pick(situation);
+      const item = wanted(situation);
       const canStillBuy = !situation.memory.purchaseFailedSinceLastAttempt;
       return item && canStillBuy ? { kind: "buy", item } : undefined;
     });
@@ -41,8 +41,7 @@ class RuleBuilder {
   }
 }
 
-export const when = (required: Condition) =>
-  new RuleBuilder(`when(${required.name})`, required.holds);
+export const when = (required: Condition) => new RuleBuilder(`when(${required.name})`, required);
 
 export const always = new RuleBuilder("always", () => true);
 

@@ -24,6 +24,8 @@ export const successChance = (message: Message) => successChanceOf(message.proba
 
 export const isDiamondSteal = (message: Message) => adTypeOf(message) === AdType.StealDiamond;
 
+export const isSureThing = (message: Message) => message.probability === "Sure thing";
+
 export const isImpossible = (message: Message) => message.probability === "Impossible";
 
 export const isHopeless = (message: Message) => successChance(message) < HOPELESS_BELOW_CHANCE;

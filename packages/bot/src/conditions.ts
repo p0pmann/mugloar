@@ -1,65 +1,50 @@
-import { isHopeless, isSteal } from "@mugloar/game/ads";
+import { isHopeless, isSureThing } from "@mugloar/game/ads";
 import type { Message } from "@mugloar/game/api";
 import type { Situation } from "./action";
-import { attemptable, isSimpleTask, safestAttemptable } from "./choices";
+import {
+  attemptable,
+  isSimpleTask,
+  safestAttemptable,
+  CHEAP_UPGRADES_STOP_PAYING_AT_LEVEL,
+} from "./choices";
 import { healingPotion } from "./picks";
-import { condition } from "./rule";
 
-export const MAX_CONSECUTIVE_WAITS = 5;
+export const MAX_CONSECUTIVE_WAITS = 10;
 
-export const atOneLife = condition("atOneLife", ({ game }) => game.lives === 1);
+export const atOneLife = ({ game }: Situation) => game.lives === 1;
 
-export const nextFailureEndsGame = condition(
-  "nextFailureEndsGame",
-  (situation) => situation.game.lives === 1 && healingPotion.pick(situation) === undefined,
-);
+export const atMostTwoLives = ({ game }: Situation) => game.lives <= 2;
 
-export const levelAtLeast = (level: number) =>
-  condition(`levelAtLeast(${level})`, ({ game }) => game.level >= level);
+export const nextFailureEndsGame = (situation: Situation) =>
+  situation.game.lives === 1 && healingPotion(situation) === undefined;
 
-export const reputationMayHaveChanged = condition(
-  "reputationMayHaveChanged",
-  ({ memory }) => memory.attemptedSinceReputationCheck,
-);
+export const tooStrongForCheapUpgrades = ({ game }: Situation) =>
+  game.level >= CHEAP_UPGRADES_STOP_PAYING_AT_LEVEL;
 
-export const noNegativeReputation = condition("noNegativeReputation", ({ memory }) =>
-  Object.values(memory.estimatedReputation).every((value) => value >= 0),
-);
+export const reputationMayHaveChanged = ({ memory }: Situation) =>
+  memory.attemptedSinceReputationCheck;
 
-export const shoppedSinceLastAttempt = condition(
-  "shoppedSinceLastAttempt",
-  ({ memory }) => memory.shoppedSinceLastAttempt,
-);
+export const noNegativeReputation = ({ memory }: Situation) =>
+  Object.values(memory.estimatedReputation).every((value) => value >= 0);
 
-export const waitedTooLong = condition(
-  "waitedTooLong",
-  ({ memory }) => memory.longestWaitStreak >= MAX_CONSECUTIVE_WAITS,
-);
+export const shoppedSinceLastAttempt = ({ memory }: Situation) => memory.shoppedSinceLastAttempt;
 
-export const nothingAttemptable = condition(
-  "nothingAttemptable",
-  (situation) => attemptable(situation).length === 0,
-);
+export const waitedTooLong = ({ memory }: Situation) =>
+  memory.longestWaitStreak >= MAX_CONSECUTIVE_WAITS;
 
-export const safeJobExpiresNow = condition("safeJobExpiresNow", (situation) =>
-  attemptable(situation).some((job) => isSimpleTask(job) && job.expiresIn <= 1),
-);
+export const nothingAttemptable = (situation: Situation) => attemptable(situation).length === 0;
 
-const safestJobIs = (matches: (job: Message) => boolean) => (situation: Situation) => {
+export const safeJobExpiresNow = (situation: Situation) =>
+  attemptable(situation).some((job) => isSimpleTask(job) && job.expiresIn <= 1);
+
+const safestJobIs = (situation: Situation, matches: (job: Message) => boolean) => {
   const safest = safestAttemptable(situation);
   return safest !== undefined && matches(safest);
 };
 
-export const safestJobIsHopeless = condition("safestJobIsHopeless", safestJobIs(isHopeless));
+export const sureThingWaiting = (situation: Situation) => safestJobIs(situation, isSureThing);
 
-export const realJobWaiting = condition(
-  "realJobWaiting",
-  safestJobIs((job) => !isHopeless(job)),
-);
+export const safestJobIsHopeless = (situation: Situation) => safestJobIs(situation, isHopeless);
 
-export const aboutToSteal = condition("aboutToSteal", safestJobIs(isSteal));
-
-export const safestJobOutlastsACheck = condition(
-  "safestJobOutlastsACheck",
-  safestJobIs((job) => job.expiresIn > 1),
-);
+export const realJobWaiting = (situation: Situation) =>
+  safestJobIs(situation, (job) => !isHopeless(job));

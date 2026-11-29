@@ -14,8 +14,8 @@ test("checks reputation after every attempt, even at one life", () => {
 });
 
 test("plays like the default strategy once reputation is checked", () => {
-  expect(decide(MEASURE_REPUTATION_STRATEGY, testSituation({}, [easy]))).toEqual({
-    rule: "always.solve(safestJob)",
+  expect(decide(MEASURE_REPUTATION_STRATEGY, testSituation({ score: 1000 }, [easy]))).toEqual({
+    rule: "always.solve(mostValuableJob)",
     action: { kind: "solve", message: easy },
   });
 });

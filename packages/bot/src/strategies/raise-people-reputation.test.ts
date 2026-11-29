@@ -30,7 +30,7 @@ test("prefers a job raising people reputation over the safest job", () => {
 
 test("solves the safest job when nothing raises people reputation", () => {
   expect(decide(RAISE_PEOPLE_REPUTATION_STRATEGY, testSituation({}, [defend]))).toEqual({
-    rule: "always.solve(safestJob)",
+    rule: "always.solve(mostValuableJob)",
     action: { kind: "solve", message: defend },
   });
 });

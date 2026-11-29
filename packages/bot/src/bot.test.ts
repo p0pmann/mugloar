@@ -36,7 +36,7 @@ test("bot buys healing potions at one life only while gold lasts", async () => {
 
 test("bot upgrades instead of attempting hopeless jobs while it can afford to", async () => {
   const actions: string[] = [];
-  let state = { gameId: "g1", lives: 1, gold: 300, level: 0, score: 0, highScore: 0, turn: 0 };
+  let state = { gameId: "g1", lives: 1, gold: 300, level: 0, score: 1000, highScore: 0, turn: 0 };
   const api: GameApi = {
     startGame: async () => ({ ...state }),
     getDecodedMessages: async () => [
@@ -155,7 +155,7 @@ test("bot never attempts diamond steals", async () => {
 });
 
 function upgradeTimingApi(expiresIn: number, actions: string[]): GameApi {
-  let state = { gameId: "g1", lives: 2, gold: 400, level: 0, score: 0, highScore: 0, turn: 0 };
+  let state = { gameId: "g1", lives: 2, gold: 400, level: 0, score: 1000, highScore: 0, turn: 0 };
   return {
     startGame: async () => ({ ...state }),
     getDecodedMessages: async () => [testMessage({ probability: "Piece of cake", expiresIn })],

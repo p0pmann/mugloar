@@ -1,38 +1,37 @@
 import type { Situation } from "../action";
 
-type Check = (situation: Situation) => boolean;
-type Operator = "and" | "or";
+export type Condition = (situation: Situation) => boolean;
 
-export class Condition {
-  constructor(
-    readonly name: string,
-    readonly holds: Check,
-    private readonly joinedBy?: Operator,
-  ) {}
+type Joiner = "and" | "or";
 
-  and(other: Condition): Condition {
-    return new Condition(
-      `${this.nameWithin("and")} and ${other.nameWithin("and")}`,
-      (situation) => this.holds(situation) && other.holds(situation),
-      "and",
-    );
-  }
+const joinerOf = new WeakMap<Condition, Joiner>();
 
-  or(other: Condition): Condition {
-    return new Condition(
-      `${this.nameWithin("or")} or ${other.nameWithin("or")}`,
-      (situation) => this.holds(situation) || other.holds(situation),
-      "or",
-    );
-  }
-
-  nameWithin(operator?: Operator): string {
-    const needsBrackets = this.joinedBy !== undefined && this.joinedBy !== operator;
-    return needsBrackets ? `(${this.name})` : this.name;
-  }
+export function named<Check extends (situation: Situation) => unknown>(
+  name: string,
+  check: Check,
+): Check {
+  return Object.defineProperty(check, "name", { value: name });
 }
 
-export const condition = (name: string, holds: Check) => new Condition(name, holds);
+const joined = (joiner: Joiner, conditions: Condition[], holds: Condition) => {
+  const combined = named(
+    conditions.map((part) => nameWithin(part, joiner)).join(` ${joiner} `),
+    holds,
+  );
+  joinerOf.set(combined, joiner);
+  return combined;
+};
 
-export const not = (negated: Condition) =>
-  condition(`not ${negated.nameWithin()}`, (situation) => !negated.holds(situation));
+const nameWithin = (condition: Condition, joiner?: Joiner) => {
+  const inner = joinerOf.get(condition);
+  return inner !== undefined && inner !== joiner ? `(${condition.name})` : condition.name;
+};
+
+export const all = (...conditions: Condition[]): Condition =>
+  joined("and", conditions, (situation) => conditions.every((part) => part(situation)));
+
+export const any = (...conditions: Condition[]): Condition =>
+  joined("or", conditions, (situation) => conditions.some((part) => part(situation)));
+
+export const not = (negated: Condition): Condition =>
+  named(`not ${nameWithin(negated)}`, (situation) => !negated(situation));

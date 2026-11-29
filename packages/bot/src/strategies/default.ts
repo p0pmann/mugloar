@@ -1,40 +1,63 @@
-import { SINGLE_LEVEL_UPGRADES_STOP_PAYING_AT_LEVEL } from "../choices";
+import type { Situation } from "../action";
 import {
-  aboutToSteal,
+  atMostTwoLives,
   atOneLife,
-  levelAtLeast,
   nextFailureEndsGame,
   nothingAttemptable,
   realJobWaiting,
   reputationMayHaveChanged,
   safeJobExpiresNow,
   safestJobIsHopeless,
-  safestJobOutlastsACheck,
   shoppedSinceLastAttempt,
+  tooStrongForCheapUpgrades,
+  sureThingWaiting,
   waitedTooLong,
 } from "../conditions";
 import {
   cheapestUpgrade,
   healingPotion,
   leastDangerousJob,
+  mostValuableJob,
   safestJob,
+  upgradeKeepingThreePotions,
   upgradeWorthATurn,
 } from "../picks";
-import { always, not, strategy, when } from "../rule";
+import { all, always, any, available, not, strategy, when } from "../rule";
+
+const POINTS_TO_SECURE = 1000;
+const MOST_TURNS_WAITING_FOR_A_SURE_THING = 8;
+
+const securingPoints = ({ game }: Situation) => game.score < POINTS_TO_SECURE;
+
+const stillWorthWaitingForASureThing = ({ memory }: Situation) =>
+  memory.consecutiveWaits < MOST_TURNS_WAITING_FOR_A_SURE_THING;
+
+const cannotHeal = not(available(healingPotion));
+const cannotReplaceALife = all(atMostTwoLives, cannotHeal);
 
 export const BEFORE_SOLVING = strategy(
-  when(nextFailureEndsGame.and(reputationMayHaveChanged)).checkReputation(),
+  when(all(nextFailureEndsGame, reputationMayHaveChanged)).checkReputation(),
   when(waitedTooLong).solve(leastDangerousJob),
   when(atOneLife).buy(healingPotion),
-  when(not(safeJobExpiresNow)).buy(upgradeWorthATurn),
+  when(all(securingPoints, atMostTwoLives)).buy(healingPotion),
   when(
-    levelAtLeast(SINGLE_LEVEL_UPGRADES_STOP_PAYING_AT_LEVEL)
-      .and(realJobWaiting)
-      .and(not(shoppedSinceLastAttempt.or(safeJobExpiresNow))),
+    all(securingPoints, cannotReplaceALife, not(sureThingWaiting), stillWorthWaitingForASureThing),
+  ).wait(),
+  when(all(securingPoints, not(safeJobExpiresNow))).buy(upgradeKeepingThreePotions),
+  when(all(not(securingPoints), not(safeJobExpiresNow))).buy(upgradeWorthATurn),
+  when(
+    all(
+      tooStrongForCheapUpgrades,
+      realJobWaiting,
+      not(any(shoppedSinceLastAttempt, safeJobExpiresNow)),
+    ),
   ).buy(healingPotion),
-  when(nothingAttemptable.or(safestJobIsHopeless)).buy(cheapestUpgrade),
+  when(any(nothingAttemptable, safestJobIsHopeless)).buy(cheapestUpgrade),
   when(nothingAttemptable).wait(),
-  when(aboutToSteal.and(safestJobOutlastsACheck).and(reputationMayHaveChanged)).checkReputation(),
 );
 
-export const DEFAULT_STRATEGY = strategy(...BEFORE_SOLVING, always.solve(safestJob));
+export const DEFAULT_STRATEGY = strategy(
+  ...BEFORE_SOLVING,
+  when(all(cannotHeal, any(securingPoints, atMostTwoLives))).solve(safestJob),
+  always.solve(mostValuableJob),
+);

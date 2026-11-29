@@ -33,25 +33,24 @@ export const safestAttemptable = (situation: Situation) => pickSafest(attemptabl
 
 export type UpgradePriority = "fewestTurns" | "leastGold";
 
-export const SINGLE_LEVEL_UPGRADES_STOP_PAYING_AT_LEVEL = 40;
+export const CHEAP_UPGRADES_STOP_PAYING_AT_LEVEL = 40;
 
 const worthwhileAtLevel = (item: Item, level: number) =>
-  item.levels > 1 || level < SINGLE_LEVEL_UPGRADES_STOP_PAYING_AT_LEVEL;
+  item.levels > 1 || level < CHEAP_UPGRADES_STOP_PAYING_AT_LEVEL;
 
-export function pickUpgradeKeepingPotionMoney(
+export function pickAffordableUpgrade(
   shop: Shop,
-  gold: number,
+  goldToSpend: number,
   level: number,
   timesBought: ReadonlyMap<string, number>,
   priority: UpgradePriority,
 ): Item | undefined {
-  const potionMoney = shop.healingPotion?.cost ?? 0;
   const timesBoughtOf = (item: Item) => timesBought.get(item.id) ?? 0;
   const morePreferred = (a: Item, b: Item) =>
     (priority === "fewestTurns" ? b.levels - a.levels : 0) ||
     a.cost - b.cost ||
     timesBoughtOf(a) - timesBoughtOf(b);
   return shop.upgrades
-    .filter((item) => worthwhileAtLevel(item, level) && gold - item.cost >= potionMoney)
+    .filter((item) => worthwhileAtLevel(item, level) && item.cost <= goldToSpend)
     .toSorted(morePreferred)[0];
 }

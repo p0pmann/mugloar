@@ -2,12 +2,7 @@ import { expect, test } from "vitest";
 import { Shop } from "@mugloar/game/shop";
 import { testMessage } from "@mugloar/game/test-fixtures";
 import { memoryAfter, testSituation } from "./test-fixtures";
-import {
-  attemptable,
-  pickSafest,
-  pickUpgradeKeepingPotionMoney,
-  safestAttemptable,
-} from "./choices";
+import { attemptable, pickSafest, pickAffordableUpgrade, safestAttemptable } from "./choices";
 
 test("pickSafest prefers the safest label, then the highest reward", () => {
   const ads = [
@@ -29,18 +24,16 @@ const shop = Shop.from([
 ]);
 const nothingBought = new Map<string, number>();
 
-test("least-gold upgrades keep potion money, cheapest and least bought first", () => {
-  expect(pickUpgradeKeepingPotionMoney(shop, 149, 0, nothingBought, "leastGold")).toBeUndefined();
-  expect(pickUpgradeKeepingPotionMoney(shop, 150, 0, nothingBought, "leastGold")?.id).toBe("cs");
-  expect(pickUpgradeKeepingPotionMoney(shop, 500, 0, new Map([["cs", 1]]), "leastGold")?.id).toBe(
-    "gas",
-  );
+test("least-gold upgrades are the cheapest affordable, least bought first", () => {
+  expect(pickAffordableUpgrade(shop, 99, 0, nothingBought, "leastGold")).toBeUndefined();
+  expect(pickAffordableUpgrade(shop, 100, 0, nothingBought, "leastGold")?.id).toBe("cs");
+  expect(pickAffordableUpgrade(shop, 450, 0, new Map([["cs", 1]]), "leastGold")?.id).toBe("gas");
 });
 
 test("fewest-turn upgrades prefer the most levels per purchase, else the cheapest", () => {
-  expect(pickUpgradeKeepingPotionMoney(shop, 350, 0, nothingBought, "fewestTurns")?.id).toBe("ch");
-  expect(pickUpgradeKeepingPotionMoney(shop, 349, 0, nothingBought, "fewestTurns")?.id).toBe("cs");
-  expect(pickUpgradeKeepingPotionMoney(shop, 149, 0, nothingBought, "fewestTurns")).toBeUndefined();
+  expect(pickAffordableUpgrade(shop, 300, 0, nothingBought, "fewestTurns")?.id).toBe("ch");
+  expect(pickAffordableUpgrade(shop, 299, 0, nothingBought, "fewestTurns")?.id).toBe("cs");
+  expect(pickAffordableUpgrade(shop, 99, 0, nothingBought, "fewestTurns")).toBeUndefined();
 });
 
 test("attemptable leaves out impossible jobs and diamond steals", () => {
@@ -64,12 +57,10 @@ test("pickSafest follows the estimated success chance", () => {
   expect(pickSafest([fire, detrimental])).toBe(detrimental);
 });
 
-test("from level 40 only multi-level upgrades are worth buying", () => {
-  expect(
-    pickUpgradeKeepingPotionMoney(shop, 349, 40, nothingBought, "fewestTurns"),
-  ).toBeUndefined();
-  expect(pickUpgradeKeepingPotionMoney(shop, 350, 40, nothingBought, "fewestTurns")?.id).toBe("ch");
-  expect(pickUpgradeKeepingPotionMoney(shop, 500, 40, nothingBought, "leastGold")?.id).toBe("ch");
+test("from level 40 cheap upgrades are no longer worth buying", () => {
+  expect(pickAffordableUpgrade(shop, 299, 40, nothingBought, "fewestTurns")).toBeUndefined();
+  expect(pickAffordableUpgrade(shop, 300, 40, nothingBought, "fewestTurns")?.id).toBe("ch");
+  expect(pickAffordableUpgrade(shop, 450, 40, nothingBought, "leastGold")?.id).toBe("ch");
 });
 
 const stealAndShare = testMessage({

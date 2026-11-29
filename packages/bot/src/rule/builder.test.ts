@@ -1,13 +1,12 @@
 import { expect, test } from "vitest";
+import type { Situation } from "../action";
 import { easy, memoryAfter, potion, testSituation } from "../test-fixtures";
 import { always, when } from "./builder";
-import { condition } from "./condition";
-import { picker } from "./picker";
 
-const yes = condition("yes", () => true);
-const no = condition("no", () => false);
-const firstJob = picker("firstJob", ({ messages }) => messages[0]);
-const anyPotion = picker("anyPotion", () => potion);
+const yes = () => true;
+const no = () => false;
+const firstJob = ({ messages }: Situation) => messages[0];
+const anyPotion = () => potion;
 
 test("a rule applies when its condition holds and its picker finds something", () => {
   const rule = when(yes).solve(firstJob);
