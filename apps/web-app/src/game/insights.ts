@@ -15,7 +15,7 @@ export const AdFamily = {
 
 export type AdFamily = (typeof AdFamily)[keyof typeof AdFamily];
 
-export type RiskTag = "sure" | "hopeless" | "diamond" | "steal";
+type RiskTag = "sure" | "hopeless" | "diamond" | "steal";
 
 export interface AdInsight {
   message: Message;
