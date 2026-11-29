@@ -3,22 +3,59 @@ import { adTypeOf } from "@mugloar/game/ad-type-mapper";
 import type { Message, Reputation } from "@mugloar/game/api";
 import type { Item } from "@mugloar/game/item";
 import { estimateReputationAfterSuccess, STARTING_REPUTATION } from "@mugloar/game/reputation";
-import { ReputationTracker } from "./reputation-tracker";
+import { ReputationTracker, type ReputationTrackerSnapshot } from "./reputation-tracker";
 
 export interface AttemptStats {
   attempts: number;
   successes: number;
 }
 
+export interface BotMemorySnapshot {
+  attemptsByAdType: [AdType, AttemptStats][];
+  itemsBought: [string, number][];
+  reputationChanges: ReputationTrackerSnapshot;
+  estimatedReputation: Reputation;
+  consecutiveWaits: number;
+  longestWaitStreak: number;
+  shoppedSinceLastAttempt: boolean;
+  purchaseFailedSinceLastAttempt: boolean;
+}
+
 export class BotMemory {
   readonly attemptsByAdType = new Map<AdType, AttemptStats>();
   readonly itemsBought = new Map<string, number>();
-  readonly reputationChanges = new ReputationTracker();
+  reputationChanges = new ReputationTracker();
   estimatedReputation: Reputation = STARTING_REPUTATION;
   consecutiveWaits = 0;
   longestWaitStreak = 0;
   shoppedSinceLastAttempt = false;
   purchaseFailedSinceLastAttempt = false;
+
+  static fromSnapshot(snapshot: BotMemorySnapshot): BotMemory {
+    const memory = new BotMemory();
+    for (const [type, stats] of snapshot.attemptsByAdType) memory.attemptsByAdType.set(type, stats);
+    for (const [itemId, count] of snapshot.itemsBought) memory.itemsBought.set(itemId, count);
+    memory.reputationChanges = ReputationTracker.fromSnapshot(snapshot.reputationChanges);
+    memory.estimatedReputation = snapshot.estimatedReputation;
+    memory.consecutiveWaits = snapshot.consecutiveWaits;
+    memory.longestWaitStreak = snapshot.longestWaitStreak;
+    memory.shoppedSinceLastAttempt = snapshot.shoppedSinceLastAttempt;
+    memory.purchaseFailedSinceLastAttempt = snapshot.purchaseFailedSinceLastAttempt;
+    return memory;
+  }
+
+  snapshot(): BotMemorySnapshot {
+    return {
+      attemptsByAdType: [...this.attemptsByAdType],
+      itemsBought: [...this.itemsBought],
+      reputationChanges: this.reputationChanges.snapshot(),
+      estimatedReputation: this.estimatedReputation,
+      consecutiveWaits: this.consecutiveWaits,
+      longestWaitStreak: this.longestWaitStreak,
+      shoppedSinceLastAttempt: this.shoppedSinceLastAttempt,
+      purchaseFailedSinceLastAttempt: this.purchaseFailedSinceLastAttempt,
+    };
+  }
 
   get attemptedSinceReputationCheck(): boolean {
     return this.reputationChanges.attemptsSinceCheck > 0;

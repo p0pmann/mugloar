@@ -10,6 +10,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "ts-pattern": "catalog:"
+    "ts-pattern": "catalog:",
+    "zod": "^4.6.7"
   }
 }

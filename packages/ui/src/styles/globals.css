@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource/grenze-gotisch/600.css";
+@import "@fontsource-variable/jetbrains-mono";
+
+@source "../";
+
+:root {
+  --radius: 0.5rem;
+  --background: #f6f6f4;
+  --foreground: #1d1b19;
+  --card: #ffffff;
+  --card-foreground: #1d1b19;
+  --popover: #ffffff;
+  --popover-foreground: #1d1b19;
+  --primary: #1f2f6e;
+  --primary-foreground: #f4f5fa;
+  --secondary: #ebebe6;
+  --secondary-foreground: #1d1b19;
+  --muted: #ebebe6;
+  --muted-foreground: #5d5953;
+  --accent: #e8eaf2;
+  --accent-foreground: #1f2f6e;
+  --destructive: #b8341a;
+  --border: #dddcd6;
+  --input: #cfcec8;
+  --ring: #1f2f6e;
+  --lapis: #1f2f6e;
+  --vermilion: #b8341a;
+  --verdigris: #2a7362;
+  --ochre: #8a6912;
+}
+
+@theme inline {
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Grenze Gotisch", "Public Sans Variable", serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-lapis: var(--lapis);
+  --color-vermilion: var(--vermilion);
+  --color-verdigris: var(--verdigris);
+  --color-ochre: var(--ochre);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--input) transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "tnum" 0;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--lapis) 22%, transparent);
+    color: var(--foreground);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--lapis);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  summary,
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([data-disabled]),
+  [role="switch"]:not([data-disabled]),
+  [role="radio"]:not([data-disabled]),
+  [role="option"]:not([data-disabled]),
+  [role="menuitem"]:not([data-disabled]),
+  [role="combobox"]:not([data-disabled]) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [data-disabled],
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+@utility numerals {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@utility top-rule {
+  border-top: 6px solid var(--lapis);
+}

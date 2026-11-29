@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { Bot } from "@mugloar/bot/bot";
-import { JsonGameLog } from "@mugloar/bot/game-log";
+import { JsonGameLog } from "@mugloar/bot/json-game-log";
 import {
   DEFAULT_STRATEGY,
   MEASURE_REPUTATION_STRATEGY,
