@@ -5,7 +5,6 @@ import { Shop } from "@mugloar/game/shop";
 import { queryOptions, useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@mugloar/ui/components/sonner";
 import { match, P } from "ts-pattern";
-import { type Actor, journalEntryFor } from "../game/journal";
 import { sessionFor, startSession } from "../game/session";
 import { gameApi } from "../lib/api";
 import { useAutoplayStore } from "../stores/autoplay";
@@ -54,6 +53,8 @@ export function useStartGame() {
   });
 }
 
+export type Actor = "you" | "bot";
+
 export interface Turn {
   action: Action;
   actor: Actor;
@@ -84,7 +85,7 @@ export function useTakeTurn() {
     },
     onSuccess: async ({ game, result, memory }, { action, actor }) => {
       const store = useGameStore.getState();
-      store.played(game, journalEntryFor(action, result, game.turn, actor), memory);
+      store.played(game, memory);
       if ("reputation" in result)
         store.measuredReputation({ ...result.reputation, turn: game.turn });
       if (actor === "you" && action.kind === "solve" && "success" in result) {

@@ -15,7 +15,7 @@ test("decodes encrypted ads", async ({ page, startGame }) => {
   await expect(page.getByText("Escort Godiva Hunt to savannah in Skeletonbrook")).toBeVisible();
 });
 
-test("solving an ad updates the score, gold and journal", async ({ page, startGame }) => {
+test("solving an ad updates the score and gold", async ({ page, startGame }) => {
   await startGame();
 
   await page
@@ -25,10 +25,7 @@ test("solving an ad updates the score, gold and journal", async ({ page, startGa
   await expect(stat(page, "Score")).toHaveText(/^47/);
   await expect(stat(page, "Gold")).toHaveText("47");
   await expect(stat(page, "Turn")).toHaveText("1");
-  await openTab(page, "Journal");
-  await expect(page.getByRole("list", { name: "Turns played" })).toContainText(
-    "You successfully solved the mission!",
-  );
+  await expect(page.getByText("You successfully solved the mission!")).toBeVisible();
 });
 
 test("failing an ad costs a life", async ({ page, startGame }) => {
@@ -102,10 +99,6 @@ test("the bot plays, pauses and hands control back", async ({ page, startGame })
 
   await page.getByRole("button", { name: "Take over" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeHidden();
-  await openTab(page, "Journal");
-  await expect(
-    page.getByRole("list", { name: "Turns played" }).getByText("Bot", { exact: true }).first(),
-  ).toBeVisible();
 });
 
 test("the game ends when the last life is lost", async ({ page, startGame }) => {
@@ -163,7 +156,6 @@ test("a malformed API response shows a recoverable message instead of a blank pa
       JSON.stringify({
         state: {
           game: { gameId: "broken", lives: 3, gold: 0, level: 0, score: 0, highScore: 0, turn: 0 },
-          journal: [],
           reputation: null,
         },
         version: 1,
