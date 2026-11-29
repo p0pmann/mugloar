@@ -53,7 +53,7 @@ export function useStartGame() {
   });
 }
 
-export type Actor = "you" | "bot";
+type Actor = "you" | "bot";
 
 export interface Turn {
   action: Action;
