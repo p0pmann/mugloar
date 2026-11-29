@@ -44,7 +44,7 @@ export { expect };
 
 export const isCompact = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
 
-export async function openTab(page: Page, name: "Board" | "Shop" | "Reputation" | "Journal") {
+export async function openTab(page: Page, name: "Board" | "Shop" | "Reputation") {
   if (isCompact(page)) await page.getByRole("tab", { name }).click();
 }
 
