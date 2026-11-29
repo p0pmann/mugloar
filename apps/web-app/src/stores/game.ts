@@ -4,7 +4,6 @@ import { type Game, GameSchema, ReputationSchema } from "@mugloar/game/api";
 import { z } from "zod";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { JournalEntry } from "../game/journal";
 
 const MeasuredReputation = ReputationSchema.extend({ turn: z.number() });
 type MeasuredReputation = z.infer<typeof MeasuredReputation>;
@@ -30,20 +29,17 @@ const MemorySnapshot: z.ZodType<BotMemorySnapshot> = z.object({
 
 const PersistedGame = z.object({
   game: GameSchema.nullable(),
-  journal: JournalEntry.array(),
   reputation: MeasuredReputation.nullable(),
   memory: MemorySnapshot.nullable().catch(null),
 });
 
 type PersistedGame = z.infer<typeof PersistedGame>;
 
-export const JOURNAL_LIMIT = 200;
-
-const EMPTY: PersistedGame = { game: null, journal: [], reputation: null, memory: null };
+const EMPTY: PersistedGame = { game: null, reputation: null, memory: null };
 
 interface GameActions {
   started: (game: Game) => void;
-  played: (game: Game, entry: JournalEntry, memory: BotMemorySnapshot) => void;
+  played: (game: Game, memory: BotMemorySnapshot) => void;
   measuredReputation: (reputation: MeasuredReputation) => void;
   abandon: () => void;
 }
@@ -58,12 +54,7 @@ export const useGameStore = create<PersistedGame & GameActions>()(
     (set) => ({
       ...EMPTY,
       started: (game) => set({ ...EMPTY, game }),
-      played: (game, entry, memory) =>
-        set((state) => ({
-          game,
-          memory,
-          journal: [entry, ...state.journal].slice(0, JOURNAL_LIMIT),
-        })),
+      played: (game, memory) => set({ game, memory }),
       measuredReputation: (reputation) => set({ reputation }),
       abandon: () => set(EMPTY),
     }),
@@ -71,12 +62,7 @@ export const useGameStore = create<PersistedGame & GameActions>()(
       name: "mugloar-game",
       version: 1,
       storage: createJSONStorage(() => sessionStorage),
-      partialize: ({ game, journal, reputation, memory }) => ({
-        game,
-        journal,
-        reputation,
-        memory,
-      }),
+      partialize: ({ game, reputation, memory }) => ({ game, reputation, memory }),
       merge: (persisted, current) => ({ ...current, ...parsePersistedGame(persisted) }),
     },
   ),
