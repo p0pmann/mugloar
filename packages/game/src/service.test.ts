@@ -43,3 +43,11 @@ test("GameService keeps game state in sync", async () => {
   await service.investigateReputation();
   expect(service.game.turn).toBe(3);
 });
+
+test("GameService resumes a game that is already in progress", () => {
+  const game = { gameId: "g9", lives: 2, gold: 40, level: 1, score: 120, highScore: 0, turn: 14 };
+  const service = new GameService({} as GameApi, game);
+
+  expect(service.game).toEqual(game);
+  expect(service.isOver).toBe(false);
+});

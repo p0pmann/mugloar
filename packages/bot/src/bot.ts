@@ -1,9 +1,9 @@
 import type { Game } from "@mugloar/game/api";
 import type { GameService } from "@mugloar/game/service";
-import { match } from "ts-pattern";
-import { type Action, decide, type Strategy } from "./action";
-import { type ActionResult, type GameLog, noGameLog } from "./game-log";
+import { decide, type Strategy } from "./action";
+import { type GameLog, noGameLog } from "./game-log";
 import { BotMemory } from "./memory";
+import { performAction } from "./perform";
 import { DEFAULT_STRATEGY } from "./strategies";
 
 export interface BotOptions {
@@ -39,35 +39,10 @@ export class Bot {
       };
       const decision = decide(this.#strategy, situation);
       this.#log.decided(situation, decision);
-      this.#log.performed(await this.perform(decision.action));
+      this.#log.performed(await performAction(this.service, this.memory, decision.action));
     }
 
     this.#log.over(this.service.game);
     return this.service.game;
-  }
-
-  private perform(action: Action): Promise<ActionResult> {
-    return match(action)
-      .with({ kind: "solve" }, async ({ message }) => {
-        const result = await this.service.solve(message);
-        this.memory.solved(message, result.success);
-        return { success: result.success, message: result.message };
-      })
-      .with({ kind: "buy" }, async ({ item }) => {
-        const success = await this.service.buy(item);
-        this.memory.bought(item, success);
-        return { success };
-      })
-      .with({ kind: "checkReputation" }, async () => {
-        const reputation = await this.service.investigateReputation();
-        this.memory.checkedReputation(reputation);
-        return { reputation };
-      })
-      .with({ kind: "wait" }, async () => {
-        const reputation = await this.service.investigateReputation();
-        this.memory.waited(reputation);
-        return { reputation };
-      })
-      .exhaustive();
   }
 }

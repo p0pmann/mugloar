@@ -1,0 +1,7 @@
+{
+  "extends": "@mugloar/typescript-config/react.json",
+  "compilerOptions": {
+    "types": [],
+    "paths": { "@mugloar/ui/*": ["./src/*"] }
+  }
+}

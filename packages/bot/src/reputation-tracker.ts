@@ -5,15 +5,39 @@ export interface AverageReputationChange extends Reputation {
   attempts: number;
 }
 
-interface TotalReputationChange {
+export interface TotalReputationChange {
   attempts: number;
   total: Reputation;
+}
+
+export interface ReputationTrackerSnapshot {
+  lastChecked: Reputation;
+  attemptKindsSinceCheck: string[];
+  changesByAttemptKind: [string, TotalReputationChange][];
 }
 
 export class ReputationTracker {
   #lastChecked: Reputation = STARTING_REPUTATION;
   #attemptKindsSinceCheck: string[] = [];
   readonly #changesByAttemptKind = new Map<string, TotalReputationChange>();
+
+  static fromSnapshot(snapshot: ReputationTrackerSnapshot): ReputationTracker {
+    const tracker = new ReputationTracker();
+    tracker.#lastChecked = snapshot.lastChecked;
+    tracker.#attemptKindsSinceCheck = [...snapshot.attemptKindsSinceCheck];
+    for (const [attemptKind, change] of snapshot.changesByAttemptKind) {
+      tracker.#changesByAttemptKind.set(attemptKind, change);
+    }
+    return tracker;
+  }
+
+  snapshot(): ReputationTrackerSnapshot {
+    return {
+      lastChecked: this.#lastChecked,
+      attemptKindsSinceCheck: [...this.#attemptKindsSinceCheck],
+      changesByAttemptKind: [...this.#changesByAttemptKind],
+    };
+  }
 
   get attemptsSinceCheck(): number {
     return this.#attemptKindsSinceCheck.length;

@@ -68,3 +68,23 @@ test("only successful purchases are counted", () => {
 
   expect(memory.itemsBought.get("hpot")).toBe(1);
 });
+
+test("memory survives a snapshot round trip", () => {
+  const memory = new BotMemory();
+  memory.solved(stealAndShare, true);
+  memory.bought(potion, true);
+  memory.checkedReputation({ people: 1, state: -2, underworld: 0 });
+  memory.solved(stealAndShare, false);
+  memory.waited({ people: 1, state: -2, underworld: 0 });
+
+  const snapshot = JSON.parse(JSON.stringify(memory.snapshot()));
+  const restored = BotMemory.fromSnapshot(snapshot);
+
+  expect(restored.snapshot()).toEqual(memory.snapshot());
+  expect(restored.itemsBought.get("hpot")).toBe(1);
+  expect(restored.estimatedReputation).toEqual({ people: 1, state: -2, underworld: 0 });
+  expect(restored.consecutiveWaits).toBe(1);
+  expect(restored.reputationChanges.averageChangePerAttempt()).toEqual(
+    memory.reputationChanges.averageChangePerAttempt(),
+  );
+});

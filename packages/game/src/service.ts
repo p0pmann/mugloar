@@ -5,7 +5,12 @@ import { Shop } from "./shop";
 export class GameService {
   #game: Game | undefined;
 
-  constructor(private readonly api: GameApi) {}
+  constructor(
+    private readonly api: GameApi,
+    game?: Game,
+  ) {
+    this.#game = game;
+  }
 
   get game(): Readonly<Game> {
     if (!this.#game) throw new Error("Game not started");

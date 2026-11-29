@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { Item } from "@mugloar/game/item";
 import { Shop } from "@mugloar/game/shop";
-import { JsonGameLog } from "./game-log";
+import { JsonGameLog } from "./json-game-log";
 import { easy, gamble, potion, testSituation } from "./test-fixtures";
 
 const game = { gameId: "g1", lives: 3, gold: 60, level: 0, score: 0, highScore: 0, turn: 4 };
