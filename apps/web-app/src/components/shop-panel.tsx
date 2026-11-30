@@ -68,7 +68,7 @@ export function ShopPanel({ game, board }: ShopPanelProps) {
       aria-labelledby="shop-heading"
       className="border-border bg-card overflow-hidden rounded-xl border"
     >
-      <header className="border-border flex items-baseline justify-between gap-4 border-b px-5 py-4">
+      <header className="border-border flex items-baseline justify-between gap-4 border-b px-5 py-3">
         <h2 id="shop-heading" className="text-lg font-semibold">
           Shop
         </h2>
@@ -98,7 +98,7 @@ export function ShopPanel({ game, board }: ShopPanelProps) {
               suggestedItemId={suggestedItemId}
             />
           ))}
-          <p className="text-muted-foreground border-border border-t px-5 py-3 text-xs">
+          <p className="text-muted-foreground border-border border-t px-5 py-2.5 text-xs">
             Every purchase takes a turn. Level {game.level} dragon.
           </p>
         </>
@@ -116,7 +116,7 @@ interface ShopGroupProps {
 
 function ShopGroup({ group, game, owned, suggestedItemId }: ShopGroupProps) {
   return (
-    <div className="px-5 pt-4 pb-1">
+    <div className="px-5 pt-3 pb-0.5">
       {group.title ? (
         <h3 className="text-muted-foreground flex items-center gap-1.5 text-xs">
           {group.icon}
@@ -157,28 +157,28 @@ function ShopItemRow({ item, game, owned, suggested }: ShopItemRowProps) {
     <li
       data-suggested={suggested || undefined}
       className={cn(
-        "-mx-2 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 rounded-md px-2 py-2.5",
+        "-mx-2 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 rounded-md px-2 py-1.5",
         suggested && "bg-vermilion/[0.06]",
       )}
     >
       <div className="min-w-0">
-        <p className="flex items-center gap-2 text-sm font-medium">
+        <p className="text-sm leading-snug font-medium text-pretty">
           {suggested ? (
             <Manicule
-              className="text-vermilion h-3 shrink-0"
+              className="text-vermilion mr-2 inline-block h-3 align-[-0.05em]"
               aria-label="The bot's choice"
               role="img"
               aria-hidden={false}
             />
           ) : null}
-          <span className="truncate">{item.name}</span>
+          {item.name}{" "}
           {owned > 0 ? (
-            <span className="bg-accent text-accent-foreground numerals rounded px-1.5 text-[0.7rem] font-semibold">
+            <span className="bg-accent text-accent-foreground numerals ml-1 inline-block rounded px-1.5 align-[0.1em] text-[0.7rem] leading-normal font-semibold whitespace-nowrap">
               ×{owned}
             </span>
-          ) : null}
+          ) : null}{" "}
           {affordable ? null : (
-            <span className="text-muted-foreground shrink-0 text-xs font-normal whitespace-nowrap">
+            <span className="text-muted-foreground ml-1 text-xs font-normal whitespace-nowrap">
               {shortBy} short
             </span>
           )}
@@ -195,6 +195,7 @@ function ShopItemRow({ item, game, owned, suggested }: ShopItemRowProps) {
       <SealButton
         seal={<SmallCoinIcon className="size-3.5" />}
         highlighted={suggested}
+        className="py-0.5"
         disabled={!affordable || botPlaying || turnInProgress}
         onClick={() => takeTurn({ action: { kind: "buy", item }, actor: "you" })}
         aria-label={`Buy ${item.name} for ${item.cost} gold`}

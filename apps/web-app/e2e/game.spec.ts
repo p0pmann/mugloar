@@ -1,5 +1,14 @@
 import { FakeGame } from "./fake-api";
-import { expect, isCompact, openSettings, openTab, stat, test } from "./fixtures";
+import {
+  expect,
+  isCompact,
+  isPhone,
+  openReputation,
+  openSettings,
+  openTab,
+  stat,
+  test,
+} from "./fixtures";
 
 test("starts a game and shows the status and the board", async ({ page, startGame }) => {
   await startGame();
@@ -53,12 +62,21 @@ test("buys items from the shop only when affordable", async ({ page, startGame }
 test("investigates reputation", async ({ page, startGame }) => {
   const fake = await startGame();
   fake.reputation = { people: 3, state: -1, underworld: 0 };
-  await openTab(page, "Reputation");
+  const reputation = await openReputation(page);
 
-  await page.getByRole("button", { name: "Investigate · uses a turn" }).click();
+  await reputation.getByRole("button", { name: /^Investigate/ }).click();
 
-  await expect(page.getByText("Investigated on turn 1")).toBeVisible();
-  await expect(page.getByRole("row", { name: /People/ })).toContainText("+3");
+  await expect(reputation.getByText("Investigated on turn 1")).toBeVisible();
+  await expect(reputation.getByRole("group", { name: "People" })).toContainText("+3");
+  await expect(reputation.getByRole("group", { name: "State" })).toContainText("-1");
+
+  if (isPhone(page)) {
+    // The summary row shows the measured values once investigated, not the estimate.
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: /^Reputation:/ })).toHaveText(
+      /People\+3State-1Underworld0/,
+    );
+  }
 });
 
 test("hints start off and the player's choice is remembered", async ({ page, startGame }) => {
@@ -180,9 +198,9 @@ test("the bot's reputation estimate survives a reload", async ({ page, startGame
   await expect(stat(page, "Turn")).toHaveText("1");
 
   await page.reload();
-  await openTab(page, "Reputation");
 
-  await expect(page.getByRole("row", { name: /People/ })).toContainText("≈ +1");
+  const reputation = await openReputation(page);
+  await expect(reputation.getByRole("group", { name: "People" })).toContainText("≈+1");
 });
 
 test("the bot keeps playing after a reload", async ({ page, startGame }) => {
