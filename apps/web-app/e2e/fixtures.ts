@@ -48,7 +48,7 @@ export async function openTab(page: Page, name: "Board" | "Shop") {
   if (isCompact(page)) await page.getByRole("tab", { name }).click();
 }
 
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
+export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 
 /** The reputation controls: inline on wider screens, in a bottom sheet on phones. */
 export async function openReputation(page: Page) {

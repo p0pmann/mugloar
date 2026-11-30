@@ -73,10 +73,13 @@ export function ReputationBar({ board, className }: { board: GameBoard; classNam
 
 function InvestigateButton({
   reputation,
+  label,
   className,
   children,
 }: {
   reputation: ReputationState;
+  /** A fuller accessible name; it must start with the visible text so voice control can target it. */
+  label?: string;
   className?: string;
   children: string;
 }) {
@@ -86,8 +89,8 @@ function InvestigateButton({
       highlighted={reputation.suggested}
       disabled={!reputation.canInvestigate}
       onClick={reputation.investigate}
-      aria-label={INVESTIGATE_LABEL}
-      title={INVESTIGATE_LABEL}
+      aria-label={label}
+      title={label}
       className={className}
     >
       {children}
@@ -131,7 +134,7 @@ function InlineReputation({
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-3">
         <p className="text-muted-foreground text-xs">{reputation.status}</p>
-        <InvestigateButton reputation={reputation} className="py-0.5">
+        <InvestigateButton reputation={reputation} label={INVESTIGATE_LABEL} className="py-0.5">
           Investigate
         </InvestigateButton>
       </div>
@@ -163,7 +166,8 @@ function ReputationSheet({
           <span className="sr-only">Reputation: </span>
           <span className="grid min-w-0 flex-1 grid-cols-3 gap-x-3">
             {FACTIONS.map(({ key, label }) => {
-              const value = showEstimate ? estimate[key] : measured?.[key];
+              const estimated = !measured && showEstimate;
+              const value = estimated ? estimate[key] : measured?.[key];
               return (
                 <span key={key} className="min-w-0">
                   <span className="text-muted-foreground block truncate text-xs">{label}</span>
@@ -175,7 +179,7 @@ function ReputationSheet({
                   >
                     {value === undefined
                       ? "—"
-                      : `${showEstimate ? "≈" : ""}${formatReputation(value)}`}
+                      : `${estimated ? "≈" : ""}${formatReputation(value)}`}
                   </span>
                 </span>
               );

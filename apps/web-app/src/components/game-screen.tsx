@@ -31,14 +31,14 @@ export function GameScreen({ game }: { game: Game }) {
         <ReputationBar board={board} className="max-lg:w-full" />
       </div>
       {wide ? (
-        <div className="grid grid-cols-[minmax(0,1fr)_22rem] items-start gap-10">
-          {main}
-          {over ? null : (
-            <aside aria-label="Shop">
-              <ShopPanel game={game} board={board} />
-            </aside>
-          )}
-        </div>
+        over ? (
+          main
+        ) : (
+          <div className="grid grid-cols-[minmax(0,1fr)_22rem] items-start gap-10">
+            {main}
+            <ShopPanel game={game} board={board} />
+          </div>
+        )
       ) : (
         <CompactLayout game={game} board={board} main={main} over={over} />
       )}
@@ -47,7 +47,7 @@ export function GameScreen({ game }: { game: Game }) {
 }
 
 const TAB_TRIGGER =
-  "h-full rounded-none text-[0.95rem] text-muted-foreground after:bottom-[-1px] focus-visible:rounded-md focus-visible:border-transparent focus-visible:outline-none after:bg-lapis data-[state=active]:font-semibold data-[state=active]:text-lapis [&_svg]:opacity-55 data-[state=active]:[&_svg]:opacity-100";
+  "h-full rounded-none text-[0.95rem] text-muted-foreground group-data-[orientation=horizontal]/tabs:after:bottom-[-1px] focus-visible:rounded-md focus-visible:border-transparent focus-visible:outline-none after:bg-lapis data-[state=active]:font-semibold data-[state=active]:text-lapis [&_svg]:opacity-55 data-[state=active]:[&_svg]:opacity-100";
 
 interface CompactLayoutProps {
   game: Game;
@@ -61,7 +61,7 @@ function CompactLayout({ game, board, main, over }: CompactLayoutProps) {
     <Tabs defaultValue="board" className="gap-5">
       <TabsList
         variant="line"
-        className="bg-background border-border sticky top-0 z-10 h-11 w-full gap-0 rounded-none border-b p-0"
+        className="bg-background border-border sticky top-0 z-10 w-full group-data-[orientation=horizontal]/tabs:h-11 gap-0 rounded-none border-b p-0"
       >
         <TabsTrigger value="board" className={TAB_TRIGGER}>
           <SwordIcon className="size-[1.1rem]" />
