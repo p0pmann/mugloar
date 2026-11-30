@@ -63,7 +63,7 @@ export function AdBoard({ board }: AdBoardProps) {
 
   return (
     <section aria-labelledby="board-heading" className="flex flex-col">
-      <div className="flex items-end justify-between gap-4 pb-3">
+      <div className="flex items-end justify-between gap-4 pb-2">
         <h2 id="board-heading" className="text-lg font-semibold">
           <span className="max-lg:sr-only">Board</span>
           {messages.data ? (
@@ -135,7 +135,7 @@ function AdList({
   }
 
   return (
-    <ul className="border-border divide-border divide-y border-y" aria-label="Ads">
+    <ul className="border-border divide-border @container divide-y border-y" aria-label="Ads">
       {boardInsights(messages, sort).map((insight) => (
         <AdRow
           key={insight.message.adId}
@@ -163,7 +163,7 @@ function AdRow({ insight, suggested }: { insight: AdInsight; suggested: boolean 
     <li
       data-suggested={suggested || undefined}
       className={cn(
-        "relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 py-4 transition-colors sm:grid-cols-[2.75rem_minmax(0,1fr)_auto_auto] sm:gap-x-5",
+        "relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 py-3.5 transition-colors @min-[44rem]:grid-cols-[2.25rem_minmax(0,1fr)_auto_auto] @min-[44rem]:gap-x-4 @min-[44rem]:gap-y-0 @min-[44rem]:py-1.5",
         suggested && "bg-vermilion/[0.045]",
       )}
     >
@@ -175,19 +175,24 @@ function AdRow({ insight, suggested }: { insight: AdInsight; suggested: boolean 
           className="text-vermilion absolute top-1/2 -left-14 hidden h-5 -translate-y-1/2 xl:block"
         />
       ) : null}
-      <span className="flex flex-col items-center gap-1.5 justify-self-center pl-1">
-        <Versal tone={showTypes ? familyTone(insight.family) : "ink"}>{insight.initial}</Versal>
+      <span className="row-span-2 flex flex-col items-center gap-2.5 self-start justify-self-center pt-0.5 pl-1 @min-[44rem]:row-span-1 @min-[44rem]:self-center @min-[44rem]:pt-0">
+        <Versal
+          tone={showTypes ? familyTone(insight.family) : "ink"}
+          className="@min-[44rem]:text-[2.1rem]"
+        >
+          {insight.initial}
+        </Versal>
         {suggested ? <Manicule className="text-vermilion h-2.5 xl:hidden" /> : null}
       </span>
-      <div className="min-w-0">
+      <div className="col-span-2 flex min-h-[4.1rem] min-w-0 flex-col @min-[44rem]:col-span-1 @min-[44rem]:min-h-[3.6rem] @min-[44rem]:justify-center">
         {suggested ? <span className="sr-only">Bot's choice. </span> : null}
         <p
           title={message.message}
-          className="line-clamp-2 min-h-[2lh] text-[0.95rem] leading-snug font-medium text-pretty"
+          className="line-clamp-3 text-[0.95rem] leading-snug font-medium text-pretty @min-[44rem]:line-clamp-2 @min-[44rem]:text-[0.9rem] @min-[44rem]:leading-tight"
         >
           {message.message}
         </p>
-        <p className="text-muted-foreground mt-1 truncate text-[0.8rem] [&>span:not(:last-child)]:after:mx-1.5 [&>span:not(:last-child)]:after:content-['·']">
+        <p className="text-muted-foreground mt-1 text-[0.8rem] @min-[44rem]:mt-0.5 @min-[44rem]:truncate [&>span:not(:last-child)]:after:mx-1.5 [&>span:not(:last-child)]:after:content-['·']">
           {showTypes ? (
             <span className={cn(insight.family === AdFamily.Crime && "text-vermilion font-medium")}>
               {typeLabel(insight.type)}
@@ -198,28 +203,8 @@ function AdRow({ insight, suggested }: { insight: AdInsight; suggested: boolean 
             {expiryLabel(message.expiresIn)}
           </span>
         </p>
-        <p className="text-muted-foreground mt-1 flex gap-x-3 overflow-hidden text-[0.8rem] whitespace-nowrap sm:hidden [&_[data-slot=compact-number]]:font-mono [&_b]:font-mono">
-          {showChance ? (
-            <span>
-              <b className="text-foreground font-semibold">{formatChance(insight.chance)}</b> chance
-            </span>
-          ) : null}
-          <span>
-            <CompactNumber value={message.reward} className="text-foreground font-semibold" /> gold
-          </span>
-          {showValue ? (
-            <span>
-              <CompactNumber
-                value={insight.expectedValue}
-                formatSmall={formatValue}
-                className="text-foreground font-semibold"
-              />{" "}
-              value
-            </span>
-          ) : null}
-        </p>
       </div>
-      <dl className="numerals hidden grid-flow-col gap-x-5 text-right sm:grid">
+      <dl className="numerals grid grid-flow-col justify-start gap-x-4 max-[359px]:gap-x-2 @min-[44rem]:justify-end @min-[44rem]:text-right">
         {showChance ? <Figure label="chance" value={formatChance(insight.chance)} /> : null}
         <Figure label="reward" value={<CompactNumber value={message.reward} />} />
         {showValue ? (
@@ -244,8 +229,10 @@ function AdRow({ insight, suggested }: { insight: AdInsight; suggested: boolean 
 
 function Figure({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="w-[6.5ch] font-mono">
-      <dd className="text-[0.95rem] leading-tight font-semibold tabular-nums">{value}</dd>
+    <div className="min-w-[4.5ch] font-mono @min-[44rem]:w-[6.5ch]">
+      <dd className="text-[0.95rem] leading-tight font-semibold tabular-nums max-[359px]:text-[0.8rem]">
+        {value}
+      </dd>
       <dt className="text-muted-foreground font-sans text-[0.7rem]">{label}</dt>
     </div>
   );

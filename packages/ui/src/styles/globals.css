@@ -74,6 +74,12 @@
     scrollbar-color: var(--input) transparent;
   }
 
+  /* No rubber-band bounce past the page edges, which pulls the top rule away from the window. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: "tnum" 0;

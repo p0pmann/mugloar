@@ -16,7 +16,12 @@ export const SCORE_GOAL = 1000;
 
 export function AppHeader({ game }: { game: Game | null }) {
   return (
-    <header className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 pt-5 pb-4 sm:px-6 sm:pt-8 xl:flex-row xl:items-end xl:gap-8 xl:pt-8">
+    <header
+      className={cn(
+        "mx-auto flex w-full flex-col gap-3 px-4 pt-5 pb-3 sm:px-6 sm:pt-6 xl:flex-row xl:items-end xl:gap-8",
+        game ? "max-w-7xl" : "max-w-6xl",
+      )}
+    >
       <div className="flex items-center justify-between gap-4 xl:mr-auto">
         <h1 className="font-display text-lapis text-[1.9rem] leading-none sm:text-[2.2rem]">
           Dragons of Mugloar

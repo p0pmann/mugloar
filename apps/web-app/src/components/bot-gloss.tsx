@@ -29,11 +29,14 @@ export function BotGloss({ suggestion }: { suggestion: Action | undefined }) {
   if (!showSuggestion) return null;
 
   return (
-    <p className="flex min-h-6 min-w-0 items-center gap-3 text-[0.95rem]" aria-live="polite">
+    <p
+      className="flex min-h-6 min-w-0 items-center gap-3 text-[0.95rem] max-[359px]:gap-2.5 max-[359px]:text-sm lg:min-h-[2lh] lg:leading-snug"
+      aria-live="polite"
+    >
       {suggestion ? (
         <>
           <Manicule className="text-vermilion h-4 shrink-0" />
-          <span className="min-w-0 truncate font-medium">
+          <span className="min-w-0 truncate font-medium lg:line-clamp-2 lg:whitespace-normal">
             The bot would <Verb action={suggestion} />
           </span>
         </>
@@ -46,8 +49,9 @@ function Verb({ action }: { action: Action }) {
   if (action.kind !== "solve") return verbFor(action);
   return (
     <>
-      <span className="sm:hidden">take the marked job</span>
-      <span className="max-sm:hidden">{verbFor(action)}</span>
+      {/* The full title only where the line has room for it; the job is marked on the board. */}
+      <span className="sm:max-lg:hidden xl:hidden">take the marked job</span>
+      <span className="max-sm:hidden lg:max-xl:hidden">{verbFor(action)}</span>
     </>
   );
 }

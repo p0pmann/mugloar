@@ -44,8 +44,19 @@ export { expect };
 
 export const isCompact = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
 
-export async function openTab(page: Page, name: "Board" | "Shop" | "Reputation") {
+export async function openTab(page: Page, name: "Board" | "Shop") {
   if (isCompact(page)) await page.getByRole("tab", { name }).click();
+}
+
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
+
+/** The reputation controls: inline on wider screens, in a bottom sheet on phones. */
+export async function openReputation(page: Page) {
+  if (!isPhone(page)) return page.getByRole("region", { name: "Reputation" });
+  await page.getByRole("button", { name: /^Reputation:/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Reputation" });
+  await expect(sheet).toBeVisible();
+  return sheet;
 }
 
 export async function openSettings(page: Page) {
